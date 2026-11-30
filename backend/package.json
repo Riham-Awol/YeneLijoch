@@ -1,6 +1,6 @@
 {
   "name": "little-ethiopia-backend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Little Ethiopia REST API (Express + Prisma + MySQL)",
   "type": "module",
@@ -20,7 +20,8 @@
     "db:reset": "prisma migrate reset",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "admin:create-super": "node scripts/create-super-admin.js"
+    "admin:create": "node scripts/create-admin.js",
+    "secrets:generate": "node scripts/generate-secrets.js"
   },
   "dependencies": {
     "@prisma/client": "6.19",

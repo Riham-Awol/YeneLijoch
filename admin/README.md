@@ -9,6 +9,8 @@ npm run dev
 
 The dashboard runs at http://localhost:5173. The backend must be running on port 4000.
 
+Sign in with a staff account. Create the first one with `npm run admin:create` in `backend/`.
+
 | Script | What it does |
 |---|---|
 | `npm run dev` | Dev server on port 5173 |
@@ -20,7 +22,9 @@ The API URL comes from `VITE_API_BASE_URL`. `.env.development` sets it for local
 
 ```
 src/
-├── components/layout/   Sidebar, Header, Logo, navigation
+├── auth/                AuthProvider, useAuth, route guards, permission constants
+├── components/forms/    TextField, SelectField, FormAlert, server-error mapping
+├── components/layout/   Sidebar, Header, Logo, AccountMenu, navigation (permission-filtered)
 ├── components/ui/       Button, Card, StatusBadge, PageHeader
 ├── layouts/             AppLayout
 ├── pages/               one file per route

@@ -24,6 +24,12 @@ Start the backend (after creating the MySQL database and `backend\.env`):
 cd backend; npm install; npx prisma migrate deploy; npm run db:seed; npm run dev
 ```
 
+Create the first staff account. There is no default password; you will be prompted for one:
+
+```powershell
+cd backend; npm run admin:create -- --email you@example.org --name "Your Name"
+```
+
 Start the admin dashboard, which runs at http://localhost:5173:
 
 ```powershell
@@ -41,6 +47,8 @@ cd mobile; flutter pub get; flutter run --dart-define-from-file=env/development.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development setup (Windows)](docs/DEVELOPMENT_SETUP.md)
 - [Design system](docs/DESIGN_SYSTEM.md)
+- [API reference](docs/API.md)
+- [Security and child privacy](docs/SECURITY.md)
 - [Development roadmap and phase status](docs/DEVELOPMENT_ROADMAP.md)
 
 ## Tests

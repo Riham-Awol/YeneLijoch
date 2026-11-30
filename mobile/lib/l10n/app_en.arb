@@ -9,5 +9,132 @@
   "serverConnected": "Connected",
   "serverChecking": "Connecting…",
   "serverOffline": "We can't reach Little Ethiopia right now.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "getStarted": "Get started",
+  "haveAccount": "I already have an account",
+  "languageTitle": "Which language should Little Ethiopia speak?",
+  "languageSubtitle": "You can change this any time.",
+  "continueLabel": "Continue",
+  "consentTitle": "For parents and guardians",
+  "consentIntro": "Little Ethiopia is made for children aged 3–10. A parent or guardian must create the account.",
+  "consentPoint1": "We only ask for what we need: your name and email, and a nickname and age for each child.",
+  "consentPoint2": "We never ask for children's photos, full names or exact locations.",
+  "consentPoint3": "You can edit or delete your children's profiles at any time.",
+  "consentPoint4": "Your password is stored securely and never shared.",
+  "consentCheckbox": "I am the parent or legal guardian, and I agree to the Privacy Notice (version {version}).",
+  "consentContinue": "I agree, continue",
+  "registerTitle": "Create a parent account",
+  "fullNameLabel": "Full name",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "confirmPasswordLabel": "Confirm password",
+  "passwordHint": "At least 10 characters, with letters and numbers.",
+  "createAccount": "Create account",
+  "alreadyHaveAccount": "Already have an account? Sign in",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "errorRequired": "This field is required",
+  "errorEmail": "Enter a valid email address",
+  "errorPasswordShort": "Password must be at least 10 characters",
+  "errorPasswordLetterNumber": "Use both letters and numbers",
+  "errorPasswordMismatch": "Passwords do not match",
+  "errorNetwork": "We can't reach Little Ethiopia right now. Check your internet connection.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorEmailTaken": "An account with this email already exists.",
+  "errorInvalidCredentials": "Email or password is incorrect.",
+  "errorRateLimited": "Too many attempts. Please wait a few minutes and try again.",
+  "errorInvalidResetCode": "This code is wrong or has expired.",
+  "errorConsentOutdated": "The privacy notice has been updated. Please review it again.",
+  "errorProfileLimit": "You can't add more child profiles.",
+  "errorSessionExpired": "Your session has ended. Please sign in again.",
+  "loginTitle": "Welcome back",
+  "signIn": "Sign in",
+  "forgotPasswordLink": "Forgot password?",
+  "noAccount": "New here? Create an account",
+  "forgotTitle": "Reset your password",
+  "forgotIntro": "Enter your email. We'll send you a code to reset your password.",
+  "sendCode": "Send code",
+  "codeSentInfo": "If an account exists for {email}, we've sent a code. It expires in 30 minutes.",
+  "resetTitle": "Enter your code",
+  "resetCodeLabel": "Reset code",
+  "newPasswordLabel": "New password",
+  "resetPassword": "Change password",
+  "passwordChanged": "Your password has been changed. Please sign in.",
+  "haveCode": "I already have a code",
+  "whoIsReading": "Who's reading today?",
+  "addProfile": "Add a child",
+  "manageProfiles": "Edit profiles",
+  "done": "Done",
+  "signOut": "Sign out",
+  "noProfilesYet": "Let's create a profile for your child.",
+  "newProfileTitle": "New child profile",
+  "editProfileTitle": "Edit profile",
+  "nicknameLabel": "Nickname",
+  "nicknameHint": "Not their full name — a nickname is perfect.",
+  "ageLabel": "Age",
+  "ageYears": "{age} years",
+  "useBirthDate": "Enter date of birth instead",
+  "useAge": "Enter age instead",
+  "birthDateLabel": "Date of birth",
+  "pickDate": "Choose date",
+  "storyLanguageLabel": "Story language",
+  "narrationLabel": "Narration",
+  "narrationAuto": "Read stories aloud automatically",
+  "narrationOnTap": "Read aloud when my child taps",
+  "narrationOff": "No narration",
+  "chooseAvatar": "Choose an avatar",
+  "changeAvatar": "Change",
+  "saveProfile": "Save",
+  "deleteProfile": "Delete profile",
+  "deleteConfirmTitle": "Delete {name}'s profile?",
+  "deleteConfirmBody": "This can't be undone.",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "avatarTitle": "Pick an avatar",
+  "childGreeting": "Selam, {name}!",
+  "childComingSoon": "Stories are on their way! Soon we'll explore Ethiopia's cultures together here.",
+  "switchProfile": "Switch profile",
+  "editProfileFor": "Edit {name}",
+  "@consentCheckbox": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@codeSentInfo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@ageYears": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@childGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@editProfileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

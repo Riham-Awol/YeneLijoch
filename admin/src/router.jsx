@@ -2,14 +2,25 @@ import { createBrowserRouter } from 'react-router';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { TeamPage } from './pages/TeamPage.jsx';
+import { RedirectIfAuthenticated, RequireAuth, RequirePermission } from './auth/guards.jsx';
+import { PERMISSIONS } from './auth/permissions.js';
 
 export const routes = [
+  { element: <RedirectIfAuthenticated />, children: [{ path: '/login', element: <LoginPage /> }] },
   {
-    path: '/',
-    element: <AppLayout />,
+    element: <RequireAuth />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        path: '/',
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: 'team', element: <RequirePermission permission={PERMISSIONS.ADMIN_USERS_READ}><TeamPage /></RequirePermission> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ];

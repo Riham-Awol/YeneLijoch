@@ -14,8 +14,8 @@ The next phase does not start until then.
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Project foundation: monorepo, Flutter, React admin, Express + Prisma + MySQL, health check, docs, CI | ✅ Implemented — awaiting approval |
-| 2 | Authentication, onboarding and child profiles | ⏳ Not started |
+| 1 | Project foundation: monorepo, Flutter, React admin, Express + Prisma + MySQL, health check, docs, CI | ✅ Complete (CI green, incl. Android APK) |
+| 2 | Authentication, onboarding and child profiles | ✅ Implemented — awaiting approval |
 | 3 | *(proposed)* Cultural content model: communities, regions (many-to-many), topics, languages, references | — |
 | 4 | *(proposed)* Admin story authoring and the multi-step review workflow (cultural and language review, publish) | — |
 | 5 | *(proposed)* Mobile story library and interactive, swipeable story reader in en/am/om | — |
@@ -59,8 +59,41 @@ The next phase does not start until then.
   - admin lint, tests and build;
   - Flutter analyze, tests and Android debug APK.
 
+## Phase 2 — Authentication, onboarding and child profiles ✅
+
+**Delivered**
+
+- **Backend:**
+  - Parent register, login, logout, logout-all and refresh with rotation and reuse detection.
+  - Session list and revoke.
+  - Forgot/reset password with an emailed 8-character code.
+  - argon2id password hashing.
+  - Rate limiting.
+  - Separate staff auth, using an httpOnly rotating cookie and a different JWT secret and audience.
+  - Six roles mapped to permissions.
+  - Staff list, create and update, with last-Super-Admin protection.
+  - Super Administrator provisioning CLI with no default password.
+  - Child profile CRUD with ownership checks, data minimisation (birth year/month only), and per-device active profile.
+  - Migration `auth_profiles_admin`.
+- **Mobile screens:**
+  - welcome, language selection, parent consent (version from the API);
+  - registration, login, forgot password, reset password;
+  - "Who's reading?" profile selection with edit mode;
+  - create/edit/delete profile, avatar selection;
+  - child dashboard placeholder.
+- **Mobile infrastructure:** secure token storage, a refresh interceptor, auth-aware routing, offline-tolerant session restore, and 85 UI strings in en/am/om.
+- **Admin:**
+  - Separate staff login page.
+  - Session restore on reload, protected routes, and permission-aware navigation.
+  - Team page (list, create, change role, enable/disable), account menu and sign-out.
+- **Docs:** [API.md](API.md), [SECURITY.md](SECURITY.md), plus updated architecture and setup.
+
 ## Open items (tracked across phases)
 
-- **Language review:** Amharic (`mobile/lib/l10n/app_am.arb`) and Afaan Oromoo (`app_om.arb`) UI strings were drafted by the development team. A Language Reviewer must approve them before release.
+- **Privacy notice text:** the consent screen summarises data use, and the API records the accepted version. The full legal Privacy Notice must be written and reviewed by legal counsel before public release. The app does not link to a document yet.
+- **Reset email language:** the password reset email is in English only. It should be localized (am/om) once the email copy is reviewed.
+- **Avatar art:** avatars use emoji placeholders. The commissioned 3D avatar set and translated avatar names are planned for the media phase.
+- **Rate-limit store:** the store is in memory, which is fine for one Render instance. Use Redis when scaling out.
+- **Language review:** Amharic (`mobile/lib/l10n/app_am.arb`) and Afaan Oromoo (`app_om.arb`) UI strings were drafted by the development team. A Language Reviewer must approve them before release. That is now 85 strings per language.
 - **Production API URL:** set the Render URL in `mobile/env/production.json` once the service exists.
 - **Android release signing:** release builds are still signed with the debug key. A real upload keystore must be configured before the Play Store release in Phase 12.

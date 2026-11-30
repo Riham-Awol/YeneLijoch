@@ -82,6 +82,14 @@ DATABASE_URL="mysql://little_ethiopia:YOUR_PASSWORD@localhost:3306/little_ethiop
 
 If your password contains `@`, `:`, `/` or `#`, URL-encode it. For example, `@` becomes `%40`.
 
+Generate the authentication secrets and paste the three lines into `.env`:
+
+```powershell
+npm run secrets:generate
+```
+
+`.env.test.example` already contains test-only secrets.
+
 Apply the migrations, seed, and start the server:
 
 ```powershell
@@ -99,6 +107,20 @@ Invoke-RestMethod http://localhost:4000/api/v1/health | ConvertTo-Json -Depth 5
 ```
 
 Expected result: `"status": "ok"` and `"database": { "status": "up" }`.
+
+### Create the first Super Administrator
+
+There is no default admin password. Run this once, and type the password at the hidden prompt (12+ characters, letters and numbers):
+
+```powershell
+npm run admin:create -- --email you@example.org --name "Your Name"
+```
+
+Then sign in at http://localhost:5173/login. Create the rest of the team in the dashboard's **Team** page. To create one from the command line instead, add `--role STORY_EDITOR`, or any other role.
+
+### Password reset emails in development
+
+If `SMTP_HOST` is empty, the backend prints the whole reset email, including the code, in its console window. Use that code in the app. In production, SMTP is required.
 
 Other useful commands:
 
@@ -121,7 +143,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The dashboard shows the live API and MySQL status.
+Open http://localhost:5173 and sign in with the Super Administrator you created. The dashboard shows the live API and MySQL status.
 
 `.env.development` already points to `http://localhost:4000/api/v1`. To use another API, create `.env.development.local` with `VITE_API_BASE_URL=...`.
 
@@ -166,7 +188,22 @@ flutter build apk --release --dart-define-from-file=env/production.json
 - The debug build is written to `build\app\outputs\flutter-apk\app-debug.apk`.
 - For the release build, first set the real API URL in `env\production.json` and configure signing.
 
-The welcome screen shows a **Connected** pill when the app can reach the API.
+The welcome screen shows a **Connected** pill when the app can reach the API. From there:
+
+1. Tap **Get started**.
+2. Choose a language.
+3. Accept the parent consent.
+4. Register.
+5. Add child profiles.
+6. Pick a profile.
+
+To run the mobile data layer against your running backend (contract test):
+
+```powershell
+$env:LE_API_BASE_URL="http://localhost:4000/api/v1"
+flutter test test/integration
+Remove-Item Env:LE_API_BASE_URL
+```
 
 ## 6. Running everything together
 
@@ -196,6 +233,17 @@ cd mobile; flutter run --dart-define-from-file=env/development.json
 | `CORS_ORIGINS` | no | `http://localhost:5173` | Comma-separated browser origins (admin URL) |
 | `TRUST_PROXY` | no | `false` | `true` on Render |
 | `LOG_LEVEL` | no | `info` | |
+| `JWT_ACCESS_SECRET` | **yes** | 64 random chars | Parent access tokens (`npm run secrets:generate`) |
+| `JWT_ADMIN_ACCESS_SECRET` | **yes** | 64 random chars | Staff access tokens. Must differ from the parent secret. |
+| `TOKEN_HASH_SECRET` | **yes** | 64 random chars | HMAC key for refresh tokens and reset codes |
+| `ACCESS_TOKEN_TTL_SECONDS` / `ADMIN_ACCESS_TOKEN_TTL_SECONDS` | no | `900` | |
+| `REFRESH_TOKEN_TTL_DAYS` | no | `30` | Parent session length |
+| `ADMIN_SESSION_TTL_HOURS` | no | `12` | Staff session length |
+| `PASSWORD_RESET_TTL_MINUTES` | no | `30` | |
+| `PRIVACY_CONSENT_VERSION` | no | `1.0` | Raise it when the privacy notice changes |
+| `MAX_CHILD_PROFILES` | no | `8` | |
+| `ADMIN_COOKIE_SAMESITE` / `ADMIN_COOKIE_SECURE` | no | `strict` / auto | See [SECURITY.md](SECURITY.md) for production |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | production | | Password reset email |
 
 ### `admin/.env.*`
 
@@ -221,4 +269,7 @@ cd mobile; flutter run --dart-define-from-file=env/development.json
 | `P3014 Prisma Migrate could not create the shadow database` | Run the `GRANT CREATE, ALTER, DROP, REFERENCES ON *.*` line from `database\create-database.sql`. |
 | Admin shows "Cannot reach the Little Ethiopia API" | Start the backend. Make sure `CORS_ORIGINS` contains `http://localhost:5173`. |
 | Mobile shows the offline message | Use `env/development.json` on the emulator, or run `adb reverse tcp:4000 tcp:4000` with `env/device.json` on a phone. |
+| `Invalid environment configuration: JWT_ACCESS_SECRET` | Run `npm run secrets:generate` and paste the output into `backend\.env`. |
+| Mobile login works, then you are sent back to sign-in | Did you restart the backend with *new* secrets? Existing tokens become invalid. Sign in again. |
+| Admin: "Too many attempts" | Staff login allows 5 tries per 15 minutes per email. Wait, or restart the backend in development. |
 | PowerShell blocks `npm` scripts (`running scripts is disabled`) | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |

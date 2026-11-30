@@ -1,0 +1,156 @@
+# Little Ethiopia REST API (v1)
+
+| | |
+|---|---|
+| **Base URL** | `http://localhost:4000/api/v1` locally; the Render URL in production |
+| **Body format** | JSON. Request bodies are limited to 100 kB. |
+| **Validation errors** | Invalid input returns **422** with per-field `details`. |
+| **Request IDs** | Every response has an `X-Request-Id` header. |
+
+All errors use the same shape:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Some fields are invalid", "details": [{ "field": "email", "message": "Enter a valid email address" }], "requestId": "…" } }
+```
+
+## Authentication model
+
+| | Parents (mobile app) | Staff (admin dashboard) |
+|---|---|---|
+| Sign-in | `POST /auth/login` | `POST /admin/auth/login` |
+| Access token | JWT, 15 min, `Authorization: Bearer …`, audience `little-ethiopia-mobile` | JWT, 15 min, signed with a **different secret**, audience `little-ethiopia-admin` |
+| Refresh token | Opaque random token in the JSON body. The app keeps it in Android Keystore / iOS Keychain. 30-day session. | **httpOnly cookie** `le_admin_rt`, path `/api/v1/admin/auth`. Never visible to JavaScript. 12-hour session. |
+| Rotation | Every refresh issues a new refresh token. Reusing an old one revokes the session. | Same |
+
+- A parent token never works on staff routes, and a staff token never works on parent routes.
+- Every authenticated request also checks that the session is still active. Logging out, resetting a password or disabling an account therefore takes effect immediately.
+
+Token errors (`401`):
+
+| Code | Meaning | What the client does |
+|---|---|---|
+| `UNAUTHORIZED` | No token, or the token is invalid | Go to sign-in |
+| `TOKEN_EXPIRED` | The access token expired | Refresh, then retry |
+| `SESSION_REVOKED` | The session was logged out, reset or rotated away | Go to sign-in |
+| `INVALID_REFRESH_TOKEN` | The refresh token is unknown, expired or reused | Go to sign-in |
+
+## Health
+
+| Method | Path | Auth | Response |
+|---|---|---|---|
+| GET | `/health` | — | `200 {status:"ok", checks:{database:{status:"up", latencyMs}}}`, or `503` with `status:"degraded"` |
+
+## Parent authentication: `/auth`
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| GET | `/auth/consent` | — | — | `{ consentVersion }`: the current privacy notice version |
+| POST | `/auth/register` | — | `fullName, email, password, passwordConfirmation, acceptedPrivacyPolicy:true, consentVersion, preferredLanguage?(en\|am\|om)` | `201 { parent, tokens }` |
+| POST | `/auth/login` | — | `email, password` | `{ parent, tokens }` |
+| POST | `/auth/refresh` | — | `refreshToken` | `{ tokens }` (rotated) |
+| POST | `/auth/logout` | Bearer **or** `refreshToken` in body | `refreshToken?` | `204` |
+| POST | `/auth/logout-all` | Bearer | — | `204`: signs out every device |
+| GET | `/auth/me` | Bearer | — | `{ parent }` |
+| GET | `/auth/sessions` | Bearer | — | `{ sessions: [{ id, userAgent, createdAt, lastUsedAt, expiresAt, current }] }` |
+| DELETE | `/auth/sessions/:id` | Bearer | — | `204`: signs out that device (own sessions only) |
+| POST | `/auth/forgot-password` | — | `email` | `202`, always the same response whether or not the account exists |
+| POST | `/auth/reset-password` | — | `email, code, password, passwordConfirmation` | `200`. All sessions are revoked. |
+
+`tokens` has this shape:
+
+```json
+{ "accessToken": "…", "accessTokenExpiresIn": 900, "refreshToken": "…", "refreshTokenExpiresAt": "…", "tokenType": "Bearer" }
+```
+
+Rules enforced by the API:
+
+- **Password:** 10–128 characters, with at least one letter and one number, and not the same as the email.
+- **Email:** trimmed, lower-cased and unique.
+- **Consent:** `acceptedPrivacyPolicy` must be `true`, and `consentVersion` must equal the server's `PRIVACY_CONSENT_VERSION`. Otherwise the API returns `422 CONSENT_OUTDATED`.
+- **Reset code:**
+  - 8 characters.
+  - Valid for 30 minutes and single use.
+  - Invalidated after 5 wrong attempts.
+  - Requesting a new code invalidates older ones.
+  - Stored only as an HMAC.
+
+Other error codes:
+
+| Code | Status |
+|---|---|
+| `EMAIL_TAKEN` | 409 |
+| `INVALID_CREDENTIALS` | 401 (the same response for unknown email and wrong password) |
+| `INVALID_RESET_CODE` | 400 |
+| `RATE_LIMITED` | 429 |
+
+## Child profiles: `/children` (parent Bearer token required)
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/children` | — | `{ children: [...] }`, the caller's own profiles only |
+| POST | `/children` | `nickname, (age \| dateOfBirth), avatarKey, preferredLanguage?, narrationMode?` | `201 { child }` |
+| GET | `/children/:id` | — | `{ child }` |
+| PATCH | `/children/:id` | any of the create fields | `{ child }` |
+| DELETE | `/children/:id` | — | `204` |
+| POST | `/children/:id/activate` | — | `{ child }`. Becomes the active profile **for this device's session**. |
+| GET | `/children/active` | — | `{ child \| null }` |
+| DELETE | `/children/active` | — | `204` (back to profile selection) |
+| GET | `/children/avatars` | — | `{ avatars: [{ key, label }] }` |
+
+`child` has this shape:
+
+```json
+{ "id": "…", "nickname": "ሀና", "age": 6, "birthYear": 2020, "birthMonth": null, "avatarKey": "gelada", "preferredLanguage": "am", "narrationMode": "AUTO", "createdAt": "…", "updatedAt": "…" }
+```
+
+Rules enforced by the API:
+
+- **Nickname:** 1–30 characters. Letters from any script (Latin, Ge'ez…), numbers, spaces, apostrophes and hyphens.
+- **Age:** send either `age` (2–12) or `dateOfBirth` (`YYYY-MM-DD`), never both.
+  - The API stores **only the birth year and month**, never the full date.
+- **`avatarKey`:** one of the fixed avatar keys. Photo uploads are not accepted.
+- **`narrationMode`:** `AUTO`, `ON_TAP` or `OFF`.
+- **Limit:** at most `MAX_CHILD_PROFILES` (default 8) per parent. Going over returns `409 PROFILE_LIMIT_REACHED`.
+- **Ownership:** another parent's profile always returns **404**, exactly as if it did not exist.
+
+## Staff: `/admin`
+
+| Method | Path | Auth / permission | Body | Response |
+|---|---|---|---|---|
+| POST | `/admin/auth/login` | — (5 attempts per 15 min) | `email, password` | `{ admin, accessToken, accessTokenExpiresIn }` and sets the `le_admin_rt` cookie |
+| POST | `/admin/auth/refresh` | cookie and the `X-Requested-With: little-ethiopia-admin` header | — | same as login (cookie rotated) |
+| POST | `/admin/auth/logout` | cookie and header | — | `204`, cookie cleared |
+| GET | `/admin/auth/me` | staff Bearer | — | `{ admin }` with `role`, `roleLabel`, `permissions` |
+| GET | `/admin/roles` | staff Bearer | — | every role and its permissions |
+| GET | `/admin/users` | `admin_users:read` | — | `{ users }` |
+| POST | `/admin/users` | `admin_users:manage` | `fullName, email, role, password` (12+ characters) | `201 { user }` |
+| PATCH | `/admin/users/:id` | `admin_users:manage` | `role?, isActive?` | `{ user }` |
+
+The API refuses some changes, with these errors:
+
+| Change | Error |
+|---|---|
+| Changing your own role or status | `403` |
+| Removing the last active Super Administrator | `409 LAST_SUPER_ADMIN` |
+
+Disabling an account signs it out everywhere immediately.
+
+### Roles and permissions
+
+| Permission | Super Admin | Content Admin | Story Editor | Cultural Reviewer | Language Reviewer | Educator |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| `dashboard:view` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `admin_users:read` | ✔ | ✔ | | | | |
+| `admin_users:manage` | ✔ | | | | | |
+| `content:manage` | ✔ | ✔ | | | | |
+| `stories:read` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `stories:write` | ✔ | ✔ | ✔ | | | |
+| `stories:publish` | ✔ | ✔ | | | | |
+| `reviews:cultural` | ✔ | | | ✔ | | |
+| `reviews:language` | ✔ | | | | ✔ | |
+| `education:manage` | ✔ | | | | | ✔ |
+| `analytics:view` | ✔ | ✔ | | | | |
+
+- Permissions are defined in `backend/src/modules/admin/permissions.js`.
+- The role is read from the database on every request, so a role change applies immediately.
+- The `stories:*`, `reviews:*`, `content:*` and `education:*` permissions are prepared now and will guard the content features in later phases.

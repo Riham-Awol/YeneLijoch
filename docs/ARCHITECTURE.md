@@ -70,24 +70,33 @@ backend/src/
 └── routes/v1.js           mounts feature routers under /api/v1
 ```
 
-### Endpoints (Phase 1)
+### Endpoints
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/api/v1/health` | none | Service status and MySQL connectivity. Returns `200 ok`, or `503 degraded` if MySQL is unreachable. Exposes no hostnames or credentials. |
+See **[API.md](API.md)** for the full reference. It covers health, parent authentication, child profiles, staff authentication and roles.
 
-Example response:
+### Data model (Prisma, MySQL)
 
-```json
-{
-  "status": "ok",
-  "service": "little-ethiopia-api",
-  "version": "0.2.0",
-  "environment": "development",
-  "uptimeSeconds": 12,
-  "timestamp": "2026-11-30T10:14:30.100Z",
-  "checks": { "database": { "status": "up", "latencyMs": 2 } }
-}
+| Table | Purpose |
+|---|---|
+| `app_settings` | Key/value settings (seed markers) |
+| `parents` | Parent/guardian accounts. Stores an argon2id password hash and the consent version and time. |
+| `child_profiles` | Profiles owned by a parent: nickname, birth year/month, avatar, language, narration mode |
+| `admin_users` | Staff accounts with one `AdminRole` each. `isActive` can be switched off. |
+| `sessions` | One row per signed-in device or browser, for parents and staff. Stores the refresh-token hash, the previous hash (for reuse detection), the active child, expiry and revocation. |
+| `password_reset_codes` | HMAC of a one-time reset code, with attempts, expiry and used-at |
+
+The design is **data-minimised by design**. Children have no logins, no photos and no full date of birth. See [SECURITY.md](SECURITY.md).
+
+### Authentication flow
+
+```
+Mobile:  POST /auth/login ─▶ { accessToken (15 min), refreshToken (30 days, rotating) }
+         every request: Authorization: Bearer <access>
+         401 ─▶ POST /auth/refresh { refreshToken } ─▶ new pair ─▶ retry once (single-flight)
+         refresh rejected ─▶ tokens wiped ─▶ back to sign-in
+
+Admin:   POST /admin/auth/login ─▶ { accessToken } + httpOnly cookie le_admin_rt (12 h, rotating)
+         page reload ─▶ POST /admin/auth/refresh (cookie + X-Requested-With) ─▶ new access token
 ```
 
 ## Admin dashboard (`admin/`)
@@ -100,7 +109,17 @@ Example response:
 - **Styling:** Tailwind CSS v4. Design tokens are in `src/index.css` (`@theme`).
 - **Icons:** lucide-react.
 - **Layout:** `AppLayout` = `Sidebar` + `Header` + `<main>`. On small screens the sidebar becomes a slide-in drawer.
-- **Navigation rule:** the sidebar lists only pages that exist. No placeholder links.
+- **Navigation rule:** the sidebar lists only pages that exist, and only those the signed-in role may use. No placeholder links.
+- **Auth:**
+  - `src/auth/AuthContext.jsx` restores the session from the refresh cookie on load.
+  - `RequireAuth`, `RedirectIfAuthenticated` and `RequirePermission` guard routes.
+  - `apiClient` keeps the access token in memory and does single-flight refresh on 401.
+- **Pages:**
+  - `/login`
+  - `/` (dashboard)
+  - `/team` (staff list; Super Admins can create staff, change roles and disable accounts)
+  - a 404 page
+  - a "no access" page
 
 ## Mobile app (`mobile/`)
 
@@ -108,7 +127,13 @@ Example response:
 - Material widgets come from the `material_ui` package. Flutter 3.47+ moved Material and Cupertino out of the core SDK, and `package:flutter/material.dart` is deprecated.
 - **State management:** Riverpod 3.
 - **Navigation:** go_router (`lib/app/router.dart`).
+  - `authRedirect()` keeps signed-out users on public screens.
+  - It sends signed-in parents to profile selection.
+  - It requires an active child for `/child`.
 - **HTTP:** Dio (`lib/core/network/api_client.dart`). Failures are converted to `ApiException`.
+  - `AuthInterceptor` adds the Bearer token and refreshes once on 401, with parallel requests sharing a single refresh.
+  - If the refresh is rejected, it clears the tokens and emits a session-expired event.
+- **Secure storage:** tokens and the cached parent profile are kept in `flutter_secure_storage` (Android Keystore).
 - **Localization:** `flutter gen-l10n` with ARB files in `lib/l10n/` for `en`, `am` and `om`.
   - Flutter has no built-in Afaan Oromoo Material strings. `core/l10n/fallback_localizations.dart` supplies English for Flutter's own widget strings, such as date pickers. All app text still comes from `app_om.arb`.
 - **Fonts:** bundled, so they work offline.
@@ -126,10 +151,15 @@ mobile/lib/
 │   ├── network/                 Dio client, ApiException
 │   ├── theme/                   colors, spacing, ThemeData
 │   ├── l10n/                    supported languages, locale controller, Oromo fallback
-│   └── widgets/                 AppButton, AppPage, BrandLogo, TibebRibbon, LanguagePicker
-├── features/<feature>/
-│   ├── data/                    repositories (API calls)
-│   └── presentation/            screens and widgets
+│   └── widgets/                 AppButton, AppPage, AppTextField, ErrorBanner, BrandLogo, TibebRibbon, LanguagePicker
+├── features/
+│   ├── welcome/                 welcome screen, API status
+│   ├── auth/                    token storage, AuthInterceptor, AuthRepository, AuthController,
+│   │                            language / consent / register / login / forgot / reset screens
+│   ├── profiles/                ProfilesRepository, profiles + active-child controllers,
+│   │                            "Who's reading?", profile form, avatar picker
+│   └── child_home/              child dashboard (placeholder until stories arrive)
+│   (each feature: data/ · domain/ · application/ · presentation/)
 └── l10n/                        app_en.arb, app_am.arb, app_om.arb (+ generated code)
 ```
 

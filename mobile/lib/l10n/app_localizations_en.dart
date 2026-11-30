@@ -39,4 +39,284 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try again';
+
+  @override
+  String get getStarted => 'Get started';
+
+  @override
+  String get haveAccount => 'I already have an account';
+
+  @override
+  String get languageTitle => 'Which language should Little Ethiopia speak?';
+
+  @override
+  String get languageSubtitle => 'You can change this any time.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get consentTitle => 'For parents and guardians';
+
+  @override
+  String get consentIntro =>
+      'Little Ethiopia is made for children aged 3–10. A parent or guardian must create the account.';
+
+  @override
+  String get consentPoint1 =>
+      'We only ask for what we need: your name and email, and a nickname and age for each child.';
+
+  @override
+  String get consentPoint2 =>
+      'We never ask for children\'s photos, full names or exact locations.';
+
+  @override
+  String get consentPoint3 =>
+      'You can edit or delete your children\'s profiles at any time.';
+
+  @override
+  String get consentPoint4 =>
+      'Your password is stored securely and never shared.';
+
+  @override
+  String consentCheckbox(String version) {
+    return 'I am the parent or legal guardian, and I agree to the Privacy Notice (version $version).';
+  }
+
+  @override
+  String get consentContinue => 'I agree, continue';
+
+  @override
+  String get registerTitle => 'Create a parent account';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get passwordHint =>
+      'At least 10 characters, with letters and numbers.';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get errorRequired => 'This field is required';
+
+  @override
+  String get errorEmail => 'Enter a valid email address';
+
+  @override
+  String get errorPasswordShort => 'Password must be at least 10 characters';
+
+  @override
+  String get errorPasswordLetterNumber => 'Use both letters and numbers';
+
+  @override
+  String get errorPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get errorNetwork =>
+      'We can\'t reach Little Ethiopia right now. Check your internet connection.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorEmailTaken => 'An account with this email already exists.';
+
+  @override
+  String get errorInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many attempts. Please wait a few minutes and try again.';
+
+  @override
+  String get errorInvalidResetCode => 'This code is wrong or has expired.';
+
+  @override
+  String get errorConsentOutdated =>
+      'The privacy notice has been updated. Please review it again.';
+
+  @override
+  String get errorProfileLimit => 'You can\'t add more child profiles.';
+
+  @override
+  String get errorSessionExpired =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get loginTitle => 'Welcome back';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get noAccount => 'New here? Create an account';
+
+  @override
+  String get forgotTitle => 'Reset your password';
+
+  @override
+  String get forgotIntro =>
+      'Enter your email. We\'ll send you a code to reset your password.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String codeSentInfo(String email) {
+    return 'If an account exists for $email, we\'ve sent a code. It expires in 30 minutes.';
+  }
+
+  @override
+  String get resetTitle => 'Enter your code';
+
+  @override
+  String get resetCodeLabel => 'Reset code';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get resetPassword => 'Change password';
+
+  @override
+  String get passwordChanged =>
+      'Your password has been changed. Please sign in.';
+
+  @override
+  String get haveCode => 'I already have a code';
+
+  @override
+  String get whoIsReading => 'Who\'s reading today?';
+
+  @override
+  String get addProfile => 'Add a child';
+
+  @override
+  String get manageProfiles => 'Edit profiles';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get noProfilesYet => 'Let\'s create a profile for your child.';
+
+  @override
+  String get newProfileTitle => 'New child profile';
+
+  @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get nicknameLabel => 'Nickname';
+
+  @override
+  String get nicknameHint => 'Not their full name — a nickname is perfect.';
+
+  @override
+  String get ageLabel => 'Age';
+
+  @override
+  String ageYears(int age) {
+    return '$age years';
+  }
+
+  @override
+  String get useBirthDate => 'Enter date of birth instead';
+
+  @override
+  String get useAge => 'Enter age instead';
+
+  @override
+  String get birthDateLabel => 'Date of birth';
+
+  @override
+  String get pickDate => 'Choose date';
+
+  @override
+  String get storyLanguageLabel => 'Story language';
+
+  @override
+  String get narrationLabel => 'Narration';
+
+  @override
+  String get narrationAuto => 'Read stories aloud automatically';
+
+  @override
+  String get narrationOnTap => 'Read aloud when my child taps';
+
+  @override
+  String get narrationOff => 'No narration';
+
+  @override
+  String get chooseAvatar => 'Choose an avatar';
+
+  @override
+  String get changeAvatar => 'Change';
+
+  @override
+  String get saveProfile => 'Save';
+
+  @override
+  String get deleteProfile => 'Delete profile';
+
+  @override
+  String deleteConfirmTitle(String name) {
+    return 'Delete $name\'s profile?';
+  }
+
+  @override
+  String get deleteConfirmBody => 'This can\'t be undone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get avatarTitle => 'Pick an avatar';
+
+  @override
+  String childGreeting(String name) {
+    return 'Selam, $name!';
+  }
+
+  @override
+  String get childComingSoon =>
+      'Stories are on their way! Soon we\'ll explore Ethiopia\'s cultures together here.';
+
+  @override
+  String get switchProfile => 'Switch profile';
+
+  @override
+  String editProfileFor(String name) {
+    return 'Edit $name';
+  }
 }

@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { StatusBadge } from '../components/ui/StatusBadge.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
+import { useAuth } from '../auth/useAuth.js';
 
 function Stat({ icon: Icon, label, children }) {
   return (
@@ -22,6 +23,7 @@ function Stat({ icon: Icon, label, children }) {
 }
 
 export function DashboardPage() {
+  const { admin } = useAuth();
   const health = useQuery({ queryKey: ['health'], queryFn: getHealth, refetchInterval: 30000 });
   const data = health.data;
   const err = health.error ? toApiError(health.error) : null;
@@ -29,7 +31,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Dashboard"
+        title={`Selam, ${admin.fullName.split(' ')[0]}`}
         description="Temporary overview while the content tools are being built."
         actions={<Button variant="secondary" icon={RefreshCw} loading={health.isFetching} onClick={() => health.refetch()}>Refresh</Button>}
       />
@@ -57,6 +59,10 @@ export function DashboardPage() {
         <p className="mt-2 text-ink-muted">
           This dashboard will be where the team writes, illustrates, reviews and publishes stories about Ethiopia's many cultures in
           English, <span lang="am">አማርኛ</span> and Afaan Oromoo.
+        </p>
+        <p className="mt-3 text-sm text-ink-muted">
+          You are signed in as <strong className="text-ink">{admin.roleLabel}</strong> with {admin.permissions.length} permission{admin.permissions.length === 1 ? '' : 's'}:{' '}
+          {admin.permissions.join(', ')}.
         </p>
       </Card>
     </>

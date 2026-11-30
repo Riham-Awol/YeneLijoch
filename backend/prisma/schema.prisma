@@ -18,3 +18,131 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+// ───────────────────────────── Phase 2: accounts ─────────────────────────────
+
+enum Language {
+  en
+  am
+  om
+}
+
+enum NarrationMode {
+  AUTO // narration plays automatically
+  ON_TAP // child taps to hear narration
+  OFF
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  CONTENT_ADMIN
+  STORY_EDITOR
+  CULTURAL_REVIEWER
+  LANGUAGE_REVIEWER
+  EDUCATOR
+}
+
+enum SessionSubject {
+  PARENT
+  ADMIN
+}
+
+/// A parent/guardian account (mobile app). Children never have their own login.
+model Parent {
+  id                String   @id @default(uuid()) @db.Char(36)
+  fullName          String   @db.VarChar(120)
+  email             String   @unique @db.VarChar(254) /// stored lower-cased
+  passwordHash      String   @db.VarChar(255) /// argon2id
+  preferredLanguage Language @default(en)
+  consentVersion    String   @db.VarChar(20) /// privacy notice version accepted at sign-up
+  consentAcceptedAt DateTime
+  passwordChangedAt DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  children       ChildProfile[]
+  sessions       Session[]
+  passwordResets PasswordResetCode[]
+
+  @@map("parents")
+}
+
+/// A child profile. Data-minimised: nickname (not legal name), birth year/month only, no photos.
+model ChildProfile {
+  id                String        @id @default(uuid()) @db.Char(36)
+  parentId          String        @db.Char(36)
+  nickname          String        @db.VarChar(30)
+  birthYear         Int           @db.SmallInt
+  birthMonth        Int?          @db.TinyInt /// 1–12, only when a date of birth was given
+  avatarKey         String        @db.VarChar(40)
+  preferredLanguage Language      @default(en)
+  narrationMode     NarrationMode @default(AUTO)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  parent         Parent    @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  activeSessions Session[]
+
+  @@index([parentId])
+  @@map("child_profiles")
+}
+
+/// Staff account for the administration dashboard. Separate from parents.
+model AdminUser {
+  id                String    @id @default(uuid()) @db.Char(36)
+  fullName          String    @db.VarChar(120)
+  email             String    @unique @db.VarChar(254)
+  passwordHash      String    @db.VarChar(255)
+  role              AdminRole
+  isActive          Boolean   @default(true)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  sessions Session[]
+
+  @@map("admin_users")
+}
+
+/// A signed-in device/browser. Holds the (hashed) rotating refresh token.
+model Session {
+  id                       String         @id @default(uuid()) @db.Char(36)
+  subjectType              SessionSubject
+  parentId                 String?        @db.Char(36)
+  adminUserId              String?        @db.Char(36)
+  refreshTokenHash         String         @unique @db.Char(64)
+  previousRefreshTokenHash String?        @unique @db.Char(64) /// for refresh-token reuse detection
+  activeChildProfileId     String?        @db.Char(36)
+  userAgent                String?        @db.VarChar(255)
+  ipAddress                String?        @db.VarChar(45)
+  expiresAt                DateTime
+  lastUsedAt               DateTime       @default(now())
+  revokedAt                DateTime?
+  revokedReason            String?        @db.VarChar(40)
+  createdAt                DateTime       @default(now())
+
+  parent      Parent?       @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  adminUser   AdminUser?    @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  activeChild ChildProfile? @relation(fields: [activeChildProfileId], references: [id], onDelete: SetNull)
+
+  @@index([parentId])
+  @@index([adminUserId])
+  @@map("sessions")
+}
+
+/// One-time password reset code (stored as an HMAC, never in plain text).
+model PasswordResetCode {
+  id        String    @id @default(uuid()) @db.Char(36)
+  parentId  String    @db.Char(36)
+  codeHash  String    @db.Char(64)
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  parent Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId])
+  @@map("password_reset_codes")
+}

@@ -6,10 +6,12 @@ import { randomUUID } from 'node:crypto';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
-import v1 from './routes/v1.js';
+import { createV1Router } from './routes/v1.js';
+import { createRateLimiters } from './middleware/rateLimit.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
-export function createApp() {
+/** @param {{ rateLimits?: object }} [options] rate limit overrides (used by tests) */
+export function createApp(options = {}) {
   const app = express();
   app.disable('x-powered-by');
   if (env.TRUST_PROXY) app.set('trust proxy', 1); // Render / reverse proxy
@@ -40,7 +42,7 @@ export function createApp() {
   app.use(cookieParser());
 
   app.get('/', (_req, res) => res.json({ service: 'little-ethiopia-api', docs: '/api/v1/health' }));
-  app.use('/api/v1', v1);
+  app.use('/api/v1', createV1Router({ limiters: createRateLimiters(options.rateLimits) }));
 
   app.use(notFound);
   app.use(errorHandler);

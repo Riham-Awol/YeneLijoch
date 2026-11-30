@@ -13,17 +13,17 @@ void main() {
   });
 
   testWidgets('switching to Amharic translates the UI and is remembered', (tester) async {
-    final prefs = await pumpApp(tester);
+    final app = await pumpApp(tester);
     await tester.tap(find.text('አማርኛ'));
     await tester.pumpAndSettle();
-    expect(find.text('ቋንቋ ይምረጡ'), findsOneWidget);
-    expect(prefs.getString('app.language'), 'am');
+    expect(find.text('እንጀምር'), findsOneWidget);
+    expect(app.prefs.getString('app.language'), 'am');
   });
 
   testWidgets('Afaan Oromoo works even though Flutter has no built-in Oromo strings', (tester) async {
     await pumpApp(tester, prefs: {'app.language': 'om'});
     expect(tester.takeException(), isNull);
-    expect(find.text('Afaan kee filadhu'), findsOneWidget);
+    expect(find.text('Haa jalqabnu'), findsOneWidget);
   });
 
   testWidgets('shows connected status when the API is healthy', (tester) async {
