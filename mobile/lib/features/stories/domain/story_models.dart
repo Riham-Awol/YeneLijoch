@@ -141,6 +141,50 @@ class SlideFact {
   final bool isSample;
 }
 
+/// Read-along timing: characters [start, end) of the slide text are spoken between startMs and endMs.
+class NarrationTiming {
+  const NarrationTiming({
+    required this.startMs,
+    required this.endMs,
+    required this.start,
+    required this.end,
+  });
+  final int startMs;
+  final int endMs;
+  final int start;
+  final int end;
+}
+
+class SlideNarrationView {
+  const SlideNarrationView({required this.url, this.durationMs, this.timings});
+  final String url;
+  final int? durationMs;
+
+  /// Null when the track has no timing data: then text is never highlighted.
+  final List<NarrationTiming>? timings;
+
+  static SlideNarrationView? maybe(Object? raw) {
+    if (raw == null) return null;
+    final j = raw as Map<String, dynamic>;
+    final t = j['timings'] as List?;
+    return SlideNarrationView(
+      url: j['url'] as String,
+      durationMs: (j['durationMs'] as num?)?.toInt(),
+      timings: t == null
+          ? null
+          : [
+              for (final x in t)
+                NarrationTiming(
+                  startMs: ((x as Map)['startMs'] as num).toInt(),
+                  endMs: (x['endMs'] as num).toInt(),
+                  start: (x['start'] as num).toInt(),
+                  end: (x['end'] as num).toInt(),
+                ),
+            ],
+    );
+  }
+}
+
 class StorySlideView {
   const StorySlideView({
     required this.id,
@@ -149,6 +193,7 @@ class StorySlideView {
     this.illustration,
     this.dialogue = const [],
     this.fact,
+    this.narration,
   });
   final String id;
   final int position;
@@ -156,6 +201,7 @@ class StorySlideView {
   final StoryImage? illustration;
   final List<DialogueLine> dialogue;
   final SlideFact? fact;
+  final SlideNarrationView? narration;
 }
 
 class StoryDetail {
@@ -164,6 +210,9 @@ class StoryDetail {
     this.learningObjectives = const [],
     this.characters = const [],
     this.slides = const [],
+    this.availableLanguages = const [],
+    this.narrationLanguages = const [],
+    this.isFullyMultilingual = false,
   });
 
   factory StoryDetail.fromJson(Map<String, dynamic> j) => StoryDetail(
@@ -203,14 +252,27 @@ class StoryDetail {
                   body: (s['fact']['body'] ?? '') as String,
                   isSample: s['fact']['isSample'] == true,
                 ),
+          narration: SlideNarrationView.maybe(s['narration']),
         ),
     ],
+    availableLanguages: [
+      for (final l in (j['availableLanguages'] as List? ?? const []))
+        l as String,
+    ],
+    narrationLanguages: [
+      for (final l in (j['narrationLanguages'] as List? ?? const []))
+        l as String,
+    ],
+    isFullyMultilingual: j['isFullyMultilingual'] == true,
   );
 
   final StoryCard card;
   final List<String> learningObjectives;
   final List<StoryCharacterView> characters;
   final List<StorySlideView> slides;
+  final List<String> availableLanguages;
+  final List<String> narrationLanguages;
+  final bool isFullyMultilingual;
 }
 
 class ReadingPosition {

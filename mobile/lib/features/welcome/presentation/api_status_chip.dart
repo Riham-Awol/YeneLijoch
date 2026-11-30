@@ -15,25 +15,43 @@ class ApiStatusChip extends ConsumerWidget {
     final health = ref.watch(apiHealthProvider);
     return health.when(
       loading: () => _pill(Icons.sync, t.serverChecking, AppColors.inkMuted),
-      data: (h) => h.ok ? _pill(Icons.check_circle, t.serverConnected, AppColors.success) : _offline(context, ref, t),
+      data: (h) => h.ok
+          ? _pill(Icons.check_circle, t.serverConnected, AppColors.success)
+          : _offline(context, ref, t),
       error: (_, _) => _offline(context, ref, t),
     );
   }
 
-  Widget _offline(BuildContext context, WidgetRef ref, AppLocalizations t) => Column(
+  Widget _offline(BuildContext context, WidgetRef ref, AppLocalizations t) =>
+      Column(
         children: [
           _pill(Icons.cloud_off, t.serverOffline, AppColors.berbere),
-          TextButton.icon(onPressed: () => ref.invalidate(apiHealthProvider), icon: const Icon(Icons.refresh), label: Text(t.tryAgain)),
+          TextButton.icon(
+            onPressed: () => ref.invalidate(apiHealthProvider),
+            icon: const Icon(Icons.refresh),
+            label: Text(t.tryAgain),
+          ),
         ],
       );
 
   Widget _pill(IconData icon, String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(99)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Flexible(child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w700))),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(color: color, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
 }

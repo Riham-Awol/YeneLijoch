@@ -17,16 +17,25 @@ class HealthRepository {
   /// GET /health
   Future<ApiHealth> check() async {
     try {
-      final res = await _dio.get<Map<String, dynamic>>('/health', options: Options(validateStatus: (s) => s == 200 || s == 503));
+      final res = await _dio.get<Map<String, dynamic>>(
+        '/health',
+        options: Options(validateStatus: (s) => s == 200 || s == 503),
+      );
       final data = res.data ?? const {};
-      return ApiHealth(ok: data['status'] == 'ok', version: '${data['version'] ?? ''}');
+      return ApiHealth(
+        ok: data['status'] == 'ok',
+        version: '${data['version'] ?? ''}',
+      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
   }
 }
 
-final healthRepositoryProvider = Provider((ref) => HealthRepository(ref.watch(dioProvider)));
+final healthRepositoryProvider = Provider(
+  (ref) => HealthRepository(ref.watch(dioProvider)),
+);
+
 /// No automatic retry: the welcome screen shows a "Try again" button instead.
 final apiHealthProvider = FutureProvider.autoDispose<ApiHealth>(
   (ref) => ref.watch(healthRepositoryProvider).check(),

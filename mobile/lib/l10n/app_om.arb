@@ -146,5 +146,12 @@
   "removeFavorite": "Kan ani jaalladhu irraa haqi",
   "searchStoriesHint": "Seenaawwan barbaadi",
   "noStoriesYet": "Ammaaf seenaan asii hin jiru. Dabalataan dhiyootti dhufa!",
-  "storyByPage": "Fuula {page}"
+  "storyByPage": "Fuula {page}",
+  "playNarration": "Dhaggeeffadhu",
+  "pauseNarration": "Dubbisuu dhaabi",
+  "replayNarration": "Irra deebi'ii dhaggeeffadhu",
+  "narrationSpeed": "Saffisa dubbisuu",
+  "narrationLanguage": "Afaan seenaa",
+  "appLanguage": "Afaan appilikeeshinii",
+  "noNarration": "Fuula kana irratti sagaleen hin jiru"
 }

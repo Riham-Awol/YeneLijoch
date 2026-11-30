@@ -9,8 +9,12 @@ class TibebRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _TibebPainter())),
-      );
+    child: SizedBox(
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(painter: _TibebPainter()),
+    ),
+  );
 }
 
 class _TibebPainter extends CustomPainter {

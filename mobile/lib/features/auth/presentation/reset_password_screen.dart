@@ -21,7 +21,8 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
   final String email;
 
   @override
-  ConsumerState<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
@@ -46,7 +47,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authRepositoryProvider).resetPassword(
+      await ref
+          .read(authRepositoryProvider)
+          .resetPassword(
             email: widget.email,
             code: _code.text.trim(),
             password: _password.text,
@@ -71,9 +74,17 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(t.resetTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+            Text(
+              t.resetTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.sm),
-            Text(t.codeSentInfo(widget.email), style: Theme.of(context).textTheme.bodyLarge, textAlign: TextAlign.center),
+            Text(
+              t.codeSentInfo(widget.email),
+              style: Theme.of(context).textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.lg),
             ErrorBanner(_error),
             TextFormField(
@@ -81,17 +92,38 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               controller: _code,
               validator: v.required,
               textCapitalization: TextCapitalization.characters,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')), LengthLimitingTextInputFormatter(8)],
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                LengthLimitingTextInputFormatter(8),
+              ],
               autocorrect: false,
               enableSuggestions: false,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(letterSpacing: 6),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(letterSpacing: 6),
               decoration: InputDecoration(labelText: t.resetCodeLabel),
             ),
             const SizedBox(height: AppSpacing.md),
-            AppTextField(label: t.newPasswordLabel, controller: _password, validator: v.newPassword, obscure: true, hint: t.passwordHint, autofillHints: const [AutofillHints.newPassword]),
-            AppTextField(label: t.confirmPasswordLabel, controller: _confirm, validator: v.matches(() => _password.text), obscure: true, onSubmitted: (_) => _submit()),
-            AppButton(label: t.resetPassword, loading: _busy, onPressed: _submit),
+            AppTextField(
+              label: t.newPasswordLabel,
+              controller: _password,
+              validator: v.newPassword,
+              obscure: true,
+              hint: t.passwordHint,
+              autofillHints: const [AutofillHints.newPassword],
+            ),
+            AppTextField(
+              label: t.confirmPasswordLabel,
+              controller: _confirm,
+              validator: v.matches(() => _password.text),
+              obscure: true,
+              onSubmitted: (_) => _submit(),
+            ),
+            AppButton(
+              label: t.resetPassword,
+              loading: _busy,
+              onPressed: _submit,
+            ),
           ],
         ),
       ),

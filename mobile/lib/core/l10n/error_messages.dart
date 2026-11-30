@@ -13,6 +13,9 @@ String localizedError(AppLocalizations t, Object error) {
     'CONSENT_OUTDATED' => t.errorConsentOutdated,
     'PROFILE_LIMIT_REACHED' => t.errorProfileLimit,
     'SESSION_REVOKED' || 'INVALID_REFRESH_TOKEN' => t.errorSessionExpired,
-    _ => error.statusCode == 422 && error.fieldErrors.isNotEmpty ? error.fieldErrors.values.first : t.errorGeneric,
+    _ =>
+      error.statusCode == 422 && error.fieldErrors.isNotEmpty
+          ? error.fieldErrors.values.first
+          : t.errorGeneric,
   };
 }

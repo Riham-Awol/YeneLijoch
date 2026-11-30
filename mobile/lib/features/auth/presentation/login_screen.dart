@@ -46,7 +46,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authControllerProvider.notifier).login(email: _email.text.trim(), password: _password.text);
+      await ref
+          .read(authControllerProvider.notifier)
+          .login(email: _email.text.trim(), password: _password.text);
     } on ApiException catch (e) {
       setState(() => _error = localizedError(t, e));
     } finally {
@@ -70,10 +72,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               const Center(child: BrandLogo(size: 88)),
               const SizedBox(height: AppSpacing.md),
-              Text(t.loginTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+              Text(
+                t.loginTitle,
+                style: Theme.of(context).textTheme.headlineMedium,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: AppSpacing.lg),
               InfoBanner(widget.notice),
-              if (expired && widget.notice == null && _error == null) ErrorBanner(t.errorSessionExpired),
+              if (expired && widget.notice == null && _error == null)
+                ErrorBanner(t.errorSessionExpired),
               ErrorBanner(_error),
               AppTextField(
                 label: t.emailLabel,
@@ -94,12 +101,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(onPressed: () => context.push(Routes.forgotPassword), child: Text(t.forgotPasswordLink)),
+                child: TextButton(
+                  onPressed: () => context.push(Routes.forgotPassword),
+                  child: Text(t.forgotPasswordLink),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton(label: t.signIn, loading: _busy, onPressed: _submit),
               const SizedBox(height: AppSpacing.md),
-              TextButton(onPressed: () => context.go(Routes.language), child: Text(t.noAccount)),
+              TextButton(
+                onPressed: () => context.go(Routes.language),
+                child: Text(t.noAccount),
+              ),
             ],
           ),
         ),

@@ -20,7 +20,9 @@ Future<void> tapKey(WidgetTester tester, String key) async {
 }
 
 void main() {
-  testWidgets('creates a profile with avatar, age, language and narration', (tester) async {
+  testWidgets('creates a profile with avatar, age, language and narration', (
+    tester,
+  ) async {
     final app = await pumpApp(tester, signedIn: true);
     await tapKey(tester, 'add-profile');
     expect(find.text('New child profile'), findsOneWidget);
@@ -28,7 +30,10 @@ void main() {
     await tapText(tester, 'Save');
     expect(find.text('This field is required'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nickname'), 'ሀና');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nickname'),
+      'ሀና',
+    );
     await tapKey(tester, 'choose-avatar');
     expect(find.text('Pick an avatar'), findsOneWidget);
     await tapKey(tester, 'avatar-gelada');
@@ -44,30 +49,50 @@ void main() {
     await tapText(tester, 'Save');
 
     final input = app.profiles.lastInput!;
-    expect(input.toJson(), {'nickname': 'ሀና', 'avatarKey': 'gelada', 'preferredLanguage': 'om', 'narrationMode': 'ON_TAP', 'age': 7});
+    expect(input.toJson(), {
+      'nickname': 'ሀና',
+      'avatarKey': 'gelada',
+      'preferredLanguage': 'om',
+      'narrationMode': 'ON_TAP',
+      'age': 7,
+    });
     expect(find.text("Who's reading today?"), findsOneWidget);
     expect(find.text('ሀና'), findsOneWidget);
   });
 
-  testWidgets('selects a profile, opens the child dashboard, and switches back', (tester) async {
-    final app = await pumpApp(tester, signedIn: true, profiles: FakeProfilesRepository([hana, dawit]));
-    await tapKey(tester, 'profile-c2');
-    expect(find.text('Selam, Dawit!'), findsOneWidget);
-    expect(app.profiles.activeChild?.id, 'c2');
+  testWidgets(
+    'selects a profile, opens the child dashboard, and switches back',
+    (tester) async {
+      final app = await pumpApp(
+        tester,
+        signedIn: true,
+        profiles: FakeProfilesRepository([hana, dawit]),
+      );
+      await tapKey(tester, 'profile-c2');
+      expect(find.text('Selam, Dawit!'), findsOneWidget);
+      expect(app.profiles.activeChild?.id, 'c2');
 
-    await tapText(tester, 'Switch profile');
-    expect(app.profiles.activeChild, isNull);
-    expect(find.text("Who's reading today?"), findsOneWidget);
-  });
+      await tapText(tester, 'Switch profile');
+      expect(app.profiles.activeChild, isNull);
+      expect(find.text("Who's reading today?"), findsOneWidget);
+    },
+  );
 
   testWidgets('edits and deletes a profile in edit mode', (tester) async {
-    final app = await pumpApp(tester, signedIn: true, profiles: FakeProfilesRepository([hana, dawit]));
+    final app = await pumpApp(
+      tester,
+      signedIn: true,
+      profiles: FakeProfilesRepository([hana, dawit]),
+    );
     await tapText(tester, 'Edit profiles');
     await tapKey(tester, 'profile-c1');
     expect(find.text('Edit profile'), findsOneWidget);
     expect(find.text('6 years'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Nickname'), 'Hanni');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nickname'),
+      'Hanni',
+    );
     await tapText(tester, 'Save');
     expect(app.profiles.children.first.nickname, 'Hanni');
     expect(find.text('Hanni'), findsOneWidget);
@@ -81,9 +106,27 @@ void main() {
   });
 
   test('profile input sends either an age or a date of birth', () {
-    const byAge = ChildProfileInput(nickname: ' Hana ', avatarKey: 'lion', preferredLanguage: 'en', narrationMode: NarrationMode.off, age: 4);
-    expect(byAge.toJson(), {'nickname': 'Hana', 'avatarKey': 'lion', 'preferredLanguage': 'en', 'narrationMode': 'OFF', 'age': 4});
-    final byDob = ChildProfileInput(nickname: 'Hana', avatarKey: 'lion', preferredLanguage: 'en', narrationMode: NarrationMode.auto, dateOfBirth: DateTime(2019, 3, 7));
+    const byAge = ChildProfileInput(
+      nickname: ' Hana ',
+      avatarKey: 'lion',
+      preferredLanguage: 'en',
+      narrationMode: NarrationMode.off,
+      age: 4,
+    );
+    expect(byAge.toJson(), {
+      'nickname': 'Hana',
+      'avatarKey': 'lion',
+      'preferredLanguage': 'en',
+      'narrationMode': 'OFF',
+      'age': 4,
+    });
+    final byDob = ChildProfileInput(
+      nickname: 'Hana',
+      avatarKey: 'lion',
+      preferredLanguage: 'en',
+      narrationMode: NarrationMode.auto,
+      dateOfBirth: DateTime(2019, 3, 7),
+    );
     expect(byDob.toJson()['dateOfBirth'], '2019-03-07');
     expect(byDob.toJson().containsKey('age'), isFalse);
   });

@@ -16,9 +16,9 @@ The next phase does not start until then.
 | 1 | Project foundation: monorepo, Flutter, React admin, Express + Prisma + MySQL, health check, docs, CI | ✅ Complete (CI green, incl. Android APK) |
 | 2 | Authentication, onboarding and child profiles | ✅ Complete |
 | 3 | Ethiopian cultural library: regions, locations, communities, categories, profiles, facts, references | ✅ Complete |
-| 4 | Storytelling engine and mobile story reader | ✅ Implemented |
-| 5 | Multilingual content and audio narration | ⏳ Next |
-| 6 | Educational activities and games | — |
+| 4 | Storytelling engine and mobile story reader | ✅ Complete |
+| 5 | Multilingual content and audio narration | ✅ Implemented |
+| 6 | Educational activities and games | ⏳ Next |
 | 7 | *(proposed)* Offline mode: SQLite cache, downloads, sync | — |
 | 8 | *(proposed)* AI-assisted writing and illustration, with mandatory human review | — |
 | 9 | *(proposed)* Accessibility, performance, security review, parental controls | — |
@@ -146,7 +146,42 @@ The next phase does not start until then.
   - an admin created and published a 10-slide illustrated story through the dashboard (browser test);
   - the reader, bookmarks and resume are covered by widget tests and live-API contract tests.
 
+## Phase 5 — Multilingual content and audio narration ✅
+
+**Delivered**
+
+- **Translation review:**
+  - Each story language version (title, description, objectives, characters, slide text, dialogue) has its own status: draft, in review, approved or rejected.
+  - It also records the assigned reviewer, who submitted it, who reviewed it, and the notes.
+  - Fact translations have the same status, so children see only approved text.
+- **Publishing rules:**
+  - A story is published only when its original language is approved.
+  - A story is "fully multilingual" only when en, am and om are each approved, complete and narrated on every slide.
+  - Editing one language does not take the others offline.
+- **Narration:**
+  - One audio track per slide per language, uploaded and replaced in the admin.
+  - Optional word-timing data, validated against the text and the audio length.
+- **Admin:**
+  - a side-by-side "Translations & narration" step, which saves only the languages you changed;
+  - status, reviewer assignment, submit, approve and reject for each language;
+  - audio upload and preview on every slide;
+  - a language review panel for facts.
+- **Mobile:**
+  - app language switch on the profile screen;
+  - an in-reader story language picker, offered only for approved languages;
+  - play, pause, resume, replay and speed (0.75×/1×/1.25×), plus automatic narration when the child's narration mode is "auto";
+  - manual swiping still works while narration plays;
+  - audio is cached;
+  - word highlighting only when timing data exists;
+  - long text wraps, and text scales with the system setting.
+- **Seed:** am and om versions of both sample stories, plus placeholder narration tracks in all three languages.
+
 ## Open items (tracked across phases)
+
+- **Narration audio is synthetic.** The seeded tracks (`backend/prisma/seed-data/narration/`) were made with the espeak-ng speech synthesizer so playback can be tested. They are not suitable for children. Record real narrators and upload their tracks in the admin to replace them.
+- **Seeded story translations need review.** The am and om sample story text was drafted by the development team and is marked approved only in development seeds. Language Reviewers must review it before release.
+- **Vocabulary and quiz translations** will arrive with the Phase 6 vocabulary and quiz models.
+- **Narration has not been tested on a physical Android device.** It is covered by widget tests, the live-API contract test and CI APK builds.
 
 - **Illustration style:** the seeded artwork is flat vector art from the prototype, not the target 3D storybook style. Commissioned 3D illustrations should replace it through the editor's "Replace image". Characters and text stay unchanged.
 

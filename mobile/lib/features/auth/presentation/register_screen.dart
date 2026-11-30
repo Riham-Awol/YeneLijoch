@@ -54,7 +54,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authControllerProvider.notifier).register(
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(
             fullName: _name.text.trim(),
             email: _email.text.trim(),
             password: _password.text,
@@ -67,7 +69,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } on ApiException catch (e) {
       setState(() {
         _error = localizedError(t, e);
-        _fieldErrors = e.code == 'EMAIL_TAKEN' ? {'email': t.errorEmailTaken} : e.fieldErrors;
+        _fieldErrors = e.code == 'EMAIL_TAKEN'
+            ? {'email': t.errorEmailTaken}
+            : e.fieldErrors;
       });
       if (e.code == 'CONSENT_OUTDATED' && mounted) context.go(Routes.consent);
     } finally {
@@ -87,7 +91,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(t.registerTitle, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+              Text(
+                t.registerTitle,
+                style: Theme.of(context).textTheme.headlineMedium,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: AppSpacing.lg),
               ErrorBanner(_error),
               AppTextField(
@@ -127,9 +135,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: AppSpacing.sm),
-              AppButton(label: t.createAccount, loading: _busy, onPressed: _submit),
+              AppButton(
+                label: t.createAccount,
+                loading: _busy,
+                onPressed: _submit,
+              ),
               const SizedBox(height: AppSpacing.md),
-              TextButton(onPressed: () => context.go(Routes.login), child: Text(t.alreadyHaveAccount)),
+              TextButton(
+                onPressed: () => context.go(Routes.login),
+                child: Text(t.alreadyHaveAccount),
+              ),
             ],
           ),
         ),

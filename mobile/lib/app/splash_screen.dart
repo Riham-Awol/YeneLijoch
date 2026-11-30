@@ -8,6 +8,15 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [BrandLogo(size: 120), SizedBox(height: 24), CircularProgressIndicator()])),
-      );
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BrandLogo(size: 120),
+          SizedBox(height: 24),
+          CircularProgressIndicator(),
+        ],
+      ),
+    ),
+  );
 }

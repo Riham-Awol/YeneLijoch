@@ -25,11 +25,20 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final child = loading
-        ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
+        ? const SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              color: Colors.white,
+            ),
+          )
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 24), const SizedBox(width: 10)],
+              if (icon != null) ...[
+                Icon(icon, size: 24),
+                const SizedBox(width: 10),
+              ],
               Flexible(child: Text(label, textAlign: TextAlign.center)),
             ],
           );
@@ -38,12 +47,22 @@ class AppButton extends StatelessWidget {
     final button = switch (variant) {
       AppButtonVariant.primary => FilledButton(onPressed: action, child: child),
       AppButtonVariant.accent => FilledButton(
-          onPressed: action,
-          style: FilledButton.styleFrom(backgroundColor: scheme.secondary, foregroundColor: const Color(0xFF2B1D14)),
-          child: child,
+        onPressed: action,
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.secondary,
+          foregroundColor: const Color(0xFF2B1D14),
         ),
-      AppButtonVariant.secondary => OutlinedButton(onPressed: action, child: child),
+        child: child,
+      ),
+      AppButtonVariant.secondary => OutlinedButton(
+        onPressed: action,
+        child: child,
+      ),
     };
-    return Semantics(button: true, enabled: action != null, child: expand ? SizedBox(width: double.infinity, child: button) : button);
+    return Semantics(
+      button: true,
+      enabled: action != null,
+      child: expand ? SizedBox(width: double.infinity, child: button) : button,
+    );
   }
 }

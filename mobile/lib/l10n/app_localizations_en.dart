@@ -502,4 +502,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyByPage(int page) {
     return 'Page $page';
   }
+
+  @override
+  String get playNarration => 'Listen';
+
+  @override
+  String get pauseNarration => 'Pause reading aloud';
+
+  @override
+  String get replayNarration => 'Listen again';
+
+  @override
+  String get narrationSpeed => 'Reading speed';
+
+  @override
+  String get narrationLanguage => 'Story language';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get noNarration => 'No narration on this page';
 }

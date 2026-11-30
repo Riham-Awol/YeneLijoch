@@ -17,12 +17,22 @@ abstract final class Routes {
   static const libraryCommunities = '/explore/communities';
   static String libraryCommunity(String slug) => '/explore/communities/$slug';
   static const libraryCategories = '/explore/topics';
-  static String libraryCategory(String slug, {String? communityId}) => '/explore/topics/$slug${communityId == null ? '' : '?community=$communityId'}';
+  static String libraryCategory(String slug, {String? communityId}) =>
+      '/explore/topics/$slug${communityId == null ? '' : '?community=$communityId'}';
   static const librarySearch = '/explore/search';
   static const stories = '/stories';
   static String storyDetail(String slug) => '/stories/$slug';
-  static String storyReader(String slug, {int page = 1}) => '/stories/$slug/read?page=$page';
+  static String storyReader(String slug, {int page = 1}) =>
+      '/stories/$slug/read?page=$page';
 
   /// Reachable without signing in.
-  static const public = {welcome, language, consent, register, login, forgotPassword, resetPassword};
+  static const public = {
+    welcome,
+    language,
+    consent,
+    register,
+    login,
+    forgotPassword,
+    resetPassword,
+  };
 }

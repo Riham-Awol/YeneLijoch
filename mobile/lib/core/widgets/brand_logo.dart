@@ -11,10 +11,13 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Little Ethiopia',
-        image: true,
-        child: SizedBox.square(dimension: size, child: CustomPaint(painter: _EmblemPainter())),
-      );
+    label: 'Little Ethiopia',
+    image: true,
+    child: SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _EmblemPainter()),
+    ),
+  );
 }
 
 class _EmblemPainter extends CustomPainter {
@@ -28,7 +31,14 @@ class _EmblemPainter extends CustomPainter {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(i * math.pi / 6);
-      canvas.drawOval(Rect.fromCenter(center: Offset(0, -r * 0.52), width: r * 0.26, height: r * 0.5), petal);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(0, -r * 0.52),
+          width: r * 0.26,
+          height: r * 0.5,
+        ),
+        petal,
+      );
       canvas.restore();
     }
     canvas.drawCircle(c, r * 0.3, Paint()..color = AppColors.berbere);

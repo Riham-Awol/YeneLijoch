@@ -59,3 +59,12 @@ final storyProgressProvider = FutureProvider.autoDispose
       if (id == null) return null;
       return ref.watch(storiesRepositoryProvider).progress(id, storyId);
     }, retry: _noRetry);
+
+/// The same story in a specific language (the reader can switch narration language). key = "slug|lang".
+final storyInLanguageProvider = FutureProvider.autoDispose
+    .family<StoryDetail, String>((ref, key) {
+      final parts = key.split('|');
+      return ref
+          .watch(storiesRepositoryProvider)
+          .story(parts[0], lang: parts[1]);
+    }, retry: _noRetry);

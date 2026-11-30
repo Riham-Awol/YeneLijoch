@@ -981,6 +981,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page}'**
   String storyByPage(int page);
+
+  /// No description provided for @playNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get playNarration;
+
+  /// No description provided for @pauseNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reading aloud'**
+  String get pauseNarration;
+
+  /// No description provided for @replayNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen again'**
+  String get replayNarration;
+
+  /// No description provided for @narrationSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading speed'**
+  String get narrationSpeed;
+
+  /// No description provided for @narrationLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Story language'**
+  String get narrationLanguage;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get appLanguage;
+
+  /// No description provided for @noNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'No narration on this page'**
+  String get noNarration;
 }
 
 class _AppLocalizationsDelegate

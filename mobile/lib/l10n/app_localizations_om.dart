@@ -508,4 +508,25 @@ class AppLocalizationsOm extends AppLocalizations {
   String storyByPage(int page) {
     return 'Fuula $page';
   }
+
+  @override
+  String get playNarration => 'Dhaggeeffadhu';
+
+  @override
+  String get pauseNarration => 'Dubbisuu dhaabi';
+
+  @override
+  String get replayNarration => 'Irra deebi\'ii dhaggeeffadhu';
+
+  @override
+  String get narrationSpeed => 'Saffisa dubbisuu';
+
+  @override
+  String get narrationLanguage => 'Afaan seenaa';
+
+  @override
+  String get appLanguage => 'Afaan appilikeeshinii';
+
+  @override
+  String get noNarration => 'Fuula kana irratti sagaleen hin jiru';
 }

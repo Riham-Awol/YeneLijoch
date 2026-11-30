@@ -33,7 +33,13 @@ class AvatarPickerScreen extends StatelessWidget {
                 key: ValueKey('avatar-${a.key}'),
                 customBorder: const CircleBorder(),
                 onTap: () => context.pop(a.key),
-                child: Center(child: AvatarCircle(avatarKey: a.key, size: 92, selected: a.key == selected)),
+                child: Center(
+                  child: AvatarCircle(
+                    avatarKey: a.key,
+                    size: 92,
+                    selected: a.key == selected,
+                  ),
+                ),
               ),
             ),
         ],

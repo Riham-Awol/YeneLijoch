@@ -5,7 +5,10 @@ enum NarrationMode {
 
   const NarrationMode(this.api);
   final String api;
-  static NarrationMode fromApi(String? v) => NarrationMode.values.firstWhere((m) => m.api == v, orElse: () => NarrationMode.auto);
+  static NarrationMode fromApi(String? v) => NarrationMode.values.firstWhere(
+    (m) => m.api == v,
+    orElse: () => NarrationMode.auto,
+  );
 }
 
 class ChildProfile {
@@ -21,15 +24,15 @@ class ChildProfile {
   });
 
   factory ChildProfile.fromJson(Map<String, dynamic> j) => ChildProfile(
-        id: j['id'] as String,
-        nickname: j['nickname'] as String,
-        age: (j['age'] as num).toInt(),
-        avatarKey: j['avatarKey'] as String,
-        preferredLanguage: j['preferredLanguage'] as String,
-        narrationMode: NarrationMode.fromApi(j['narrationMode'] as String?),
-        birthYear: (j['birthYear'] as num?)?.toInt(),
-        birthMonth: (j['birthMonth'] as num?)?.toInt(),
-      );
+    id: j['id'] as String,
+    nickname: j['nickname'] as String,
+    age: (j['age'] as num).toInt(),
+    avatarKey: j['avatarKey'] as String,
+    preferredLanguage: j['preferredLanguage'] as String,
+    narrationMode: NarrationMode.fromApi(j['narrationMode'] as String?),
+    birthYear: (j['birthYear'] as num?)?.toInt(),
+    birthMonth: (j['birthMonth'] as num?)?.toInt(),
+  );
 
   final String id;
   final String nickname;
@@ -60,13 +63,14 @@ class ChildProfileInput {
   final DateTime? dateOfBirth;
 
   Map<String, dynamic> toJson() => {
-        'nickname': nickname.trim(),
-        'avatarKey': avatarKey,
-        'preferredLanguage': preferredLanguage,
-        'narrationMode': narrationMode.api,
-        if (dateOfBirth != null)
-          'dateOfBirth': '${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}'
-        else
-          'age': age,
-      };
+    'nickname': nickname.trim(),
+    'avatarKey': avatarKey,
+    'preferredLanguage': preferredLanguage,
+    'narrationMode': narrationMode.api,
+    if (dateOfBirth != null)
+      'dateOfBirth':
+          '${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}'
+    else
+      'age': age,
+  };
 }

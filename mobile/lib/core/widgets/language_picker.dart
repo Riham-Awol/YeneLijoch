@@ -24,7 +24,11 @@ class LanguagePicker extends ConsumerWidget {
             label: Text(lang.nativeName),
             selected: current == lang,
             selectedColor: AppColors.brand,
-            labelStyle: TextStyle(color: current == lang ? Colors.white : AppColors.ink, fontWeight: FontWeight.w800, fontSize: 16),
+            labelStyle: TextStyle(
+              color: current == lang ? Colors.white : AppColors.ink,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
             showCheckmark: false,
             onSelected: (_) {
               ref.read(localeControllerProvider.notifier).set(lang);

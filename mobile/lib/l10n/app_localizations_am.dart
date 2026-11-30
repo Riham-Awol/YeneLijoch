@@ -491,4 +491,25 @@ class AppLocalizationsAm extends AppLocalizations {
   String storyByPage(int page) {
     return 'ገጽ $page';
   }
+
+  @override
+  String get playNarration => 'አዳምጥ';
+
+  @override
+  String get pauseNarration => 'ንባቡን አቁም';
+
+  @override
+  String get replayNarration => 'እንደገና አዳምጥ';
+
+  @override
+  String get narrationSpeed => 'የንባብ ፍጥነት';
+
+  @override
+  String get narrationLanguage => 'የታሪክ ቋንቋ';
+
+  @override
+  String get appLanguage => 'የመተግበሪያው ቋንቋ';
+
+  @override
+  String get noNarration => 'በዚህ ገጽ ላይ ትረካ የለም';
 }

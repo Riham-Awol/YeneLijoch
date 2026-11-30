@@ -4,14 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_locales.dart';
 
 /// Overridden in main() with the real instance.
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError('SharedPreferences not initialised'));
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('SharedPreferences not initialised'),
+);
 
 /// The app's UI language, remembered between launches.
 class LocaleController extends Notifier<AppLanguage> {
   static const _key = 'app.language';
 
   @override
-  AppLanguage build() => AppLanguage.fromCode(ref.watch(sharedPreferencesProvider).getString(_key));
+  AppLanguage build() => AppLanguage.fromCode(
+    ref.watch(sharedPreferencesProvider).getString(_key),
+  );
 
   Future<void> set(AppLanguage language) async {
     state = language;
@@ -19,4 +23,5 @@ class LocaleController extends Notifier<AppLanguage> {
   }
 }
 
-final localeControllerProvider = NotifierProvider<LocaleController, AppLanguage>(LocaleController.new);
+final localeControllerProvider =
+    NotifierProvider<LocaleController, AppLanguage>(LocaleController.new);

@@ -42,53 +42,84 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         children: [
           const Icon(Icons.family_restroom, size: 64, color: AppColors.brand),
           const SizedBox(height: AppSpacing.md),
-          Text(t.consentTitle, style: text.headlineMedium, textAlign: TextAlign.center),
+          Text(
+            t.consentTitle,
+            style: text.headlineMedium,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: AppSpacing.sm),
-          Text(t.consentIntro, style: text.bodyLarge, textAlign: TextAlign.center),
+          Text(
+            t.consentIntro,
+            style: text.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: AppSpacing.lg),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(children: [
-                for (final (icon, line) in points)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(icon, color: AppColors.brand),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(line, style: text.bodyMedium)),
-                    ]),
-                  ),
-              ]),
+              child: Column(
+                children: [
+                  for (final (icon, line) in points)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(icon, color: AppColors.brand),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(line, style: text.bodyMedium)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           version.when(
-            loading: () => const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())),
-            error: (e, _) => Column(children: [
-              ErrorBanner(localizedError(t, e)),
-              AppButton(label: t.tryAgain, variant: AppButtonVariant.secondary, onPressed: () => ref.invalidate(consentVersionProvider)),
-            ]),
-            data: (v) => Column(children: [
-              CheckboxListTile(
-                key: const ValueKey('consent-checkbox'),
-                value: _agreed,
-                onChanged: (x) => setState(() => _agreed = x ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                title: Text(t.consentCheckbox(v), style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
               ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: t.consentContinue,
-                onPressed: _agreed
-                    ? () {
-                        ref.read(consentProvider.notifier).accept(v);
-                        context.push(Routes.register);
-                      }
-                    : null,
-              ),
-            ]),
+            ),
+            error: (e, _) => Column(
+              children: [
+                ErrorBanner(localizedError(t, e)),
+                AppButton(
+                  label: t.tryAgain,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => ref.invalidate(consentVersionProvider),
+                ),
+              ],
+            ),
+            data: (v) => Column(
+              children: [
+                CheckboxListTile(
+                  key: const ValueKey('consent-checkbox'),
+                  value: _agreed,
+                  onChanged: (x) => setState(() => _agreed = x ?? false),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    t.consentCheckbox(v),
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: t.consentContinue,
+                  onPressed: _agreed
+                      ? () {
+                          ref.read(consentProvider.notifier).accept(v);
+                          context.push(Routes.register);
+                        }
+                      : null,
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -2,18 +2,26 @@ import 'package:dio/dio.dart';
 
 /// A failure from the Little Ethiopia API, normalised from Dio errors.
 class ApiException implements Exception {
-  const ApiException({required this.code, required this.message, this.statusCode, this.fieldErrors = const {}});
+  const ApiException({
+    required this.code,
+    required this.message,
+    this.statusCode,
+    this.fieldErrors = const {},
+  });
 
   factory ApiException.fromDio(DioException e) {
     final res = e.response;
     if (res != null) {
       final data = res.data;
-      final err = data is Map && data['error'] is Map ? data['error'] as Map : const {};
+      final err = data is Map && data['error'] is Map
+          ? data['error'] as Map
+          : const {};
       final details = err['details'];
       final fields = <String, String>{};
       if (details is List) {
         for (final d in details) {
-          if (d is Map && d['field'] != null) fields[d['field'].toString()] = d['message'].toString();
+          if (d is Map && d['field'] != null)
+            fields[d['field'].toString()] = d['message'].toString();
         }
       }
       return ApiException(
@@ -23,8 +31,13 @@ class ApiException implements Exception {
         fieldErrors: fields,
       );
     }
-    final timeout = e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout;
-    return ApiException(code: timeout ? 'TIMEOUT' : 'NETWORK_ERROR', message: 'Cannot reach the server. Check your internet connection.');
+    final timeout =
+        e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout;
+    return ApiException(
+      code: timeout ? 'TIMEOUT' : 'NETWORK_ERROR',
+      message: 'Cannot reach the server. Check your internet connection.',
+    );
   }
 
   final String code;

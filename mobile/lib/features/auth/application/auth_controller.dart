@@ -8,7 +8,9 @@ import '../data/auth_repository.dart';
 import '../domain/auth_state.dart';
 import '../domain/parent.dart';
 
-final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(dioProvider)));
+final authRepositoryProvider = Provider(
+  (ref) => AuthRepository(ref.watch(dioProvider)),
+);
 
 /// The signed-in parent (or not). Drives navigation via the router's redirect.
 class AuthController extends AsyncNotifier<AuthState> {
@@ -53,7 +55,9 @@ class AuthController extends AsyncNotifier<AuthState> {
     required String consentVersion,
     required String preferredLanguage,
   }) async {
-    final session = await ref.read(authRepositoryProvider).register(
+    final session = await ref
+        .read(authRepositoryProvider)
+        .register(
           fullName: fullName,
           email: email,
           password: password,
@@ -65,7 +69,11 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   Future<void> login({required String email, required String password}) async {
-    await _signedIn(await ref.read(authRepositoryProvider).login(email: email, password: password));
+    await _signedIn(
+      await ref
+          .read(authRepositoryProvider)
+          .login(email: email, password: password),
+    );
   }
 
   /// Signs out on the server (best effort) and always clears local tokens.
@@ -84,7 +92,9 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 }
 
-final authControllerProvider = AsyncNotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = AsyncNotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);
 
 /// Privacy notice version the parent accepted on the consent screen (kept in memory until registration).
 class ConsentController extends Notifier<String?> {
@@ -94,7 +104,9 @@ class ConsentController extends Notifier<String?> {
   void reset() => state = null;
 }
 
-final consentProvider = NotifierProvider<ConsentController, String?>(ConsentController.new);
+final consentProvider = NotifierProvider<ConsentController, String?>(
+  ConsentController.new,
+);
 
 /// Current privacy notice version from the API.
 final consentVersionProvider = FutureProvider.autoDispose<String>(

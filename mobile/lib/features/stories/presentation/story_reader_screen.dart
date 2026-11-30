@@ -12,36 +12,64 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/presentation/widgets/library_widgets.dart';
+import '../../../core/l10n/app_locales.dart';
+import '../../library/application/library_providers.dart';
+import '../../narration/narration_player.dart';
 import '../../profiles/application/profiles_controller.dart';
+import '../../profiles/domain/child_profile.dart';
 import '../application/stories_providers.dart';
 import '../data/stories_repository.dart';
 import '../domain/story_models.dart';
 import 'widgets/story_image.dart';
 
-/// Loads the story, then shows the full-screen reader.
-class StoryReaderScreen extends ConsumerWidget {
+/// Loads the story in the chosen language, then shows the full-screen reader.
+/// Switching language reloads the text and narration but keeps the reader (and its page).
+class StoryReaderScreen extends ConsumerStatefulWidget {
   const StoryReaderScreen({super.key, required this.slug, this.startPage = 1});
   final String slug;
   final int startPage;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(storyDetailProvider(slug));
+  ConsumerState<StoryReaderScreen> createState() => _StoryReaderScreenState();
+}
+
+class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> {
+  late String _lang = ref.read(libraryContextProvider).lang;
+  StoryDetail? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = '${widget.slug}|$_lang';
+    final detail = ref.watch(storyInLanguageProvider(key));
+    _last = detail.value ?? _last;
     return Scaffold(
       backgroundColor: AppColors.ink,
-      body: AsyncBody(
-        value: detail,
-        onRetry: () => ref.invalidate(storyDetailProvider(slug)),
-        builder: (d) => StoryReader(story: d, startPage: startPage),
-      ),
+      body: _last != null
+          ? StoryReader(
+              key: ValueKey('reader-${widget.slug}'),
+              story: _last!,
+              startPage: widget.startPage,
+              onLanguageChange: (l) => setState(() => _lang = l),
+            )
+          : AsyncBody(
+              value: detail,
+              onRetry: () => ref.invalidate(storyInLanguageProvider(key)),
+              builder: (_) => const SizedBox.shrink(),
+            ),
     );
   }
 }
 
 class StoryReader extends ConsumerStatefulWidget {
-  const StoryReader({super.key, required this.story, this.startPage = 1});
+  const StoryReader({
+    super.key,
+    required this.story,
+    this.startPage = 1,
+    this.onLanguageChange,
+  });
   final StoryDetail story;
   final int startPage;
+  final ValueChanged<String>? onLanguageChange;
 
   @override
   ConsumerState<StoryReader> createState() => _StoryReaderState();
@@ -59,6 +87,18 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
   late final StoriesRepository _repo = ref.read(storiesRepositoryProvider);
   late final String? _childId = ref.read(activeChildProvider).value?.id;
 
+  // ── Narration ──
+  late final NarrationPlayer _player = ref.read(
+    narrationPlayerFactoryProvider,
+  )();
+  late final NarrationMode _mode =
+      ref.read(activeChildProvider).value?.narrationMode ?? NarrationMode.onTap;
+  final List<StreamSubscription<Object?>> _subs = [];
+  bool _audioPlaying = false;
+  int _positionMs = 0;
+  double _speed = 1.0;
+  String? _loadedUrl;
+
   List<StorySlideView> get _slides => widget.story.slides;
   int get _endIndex => _slides.length; // the "The End" page
 
@@ -69,15 +109,132 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
     _pages = PageController(initialPage: _index);
     _repo;
     _childId;
+    _subs
+      ..add(
+        _player.playing.listen(
+          (p) => mounted ? setState(() => _audioPlaying = p) : null,
+        ),
+      )
+      ..add(
+        _player.position.listen((d) {
+          // Only rebuild for highlighting when this page actually has timing data.
+          if (mounted && _currentNarration?.timings != null) {
+            setState(() => _positionMs = d.inMilliseconds);
+          }
+        }),
+      );
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _queueSave(immediate: true);
       _precacheAround();
+      _prepareNarration();
     });
   }
 
   @override
+  void didUpdateWidget(covariant StoryReader old) {
+    super.didUpdateWidget(old);
+    // Language switched: same page, new text and narration.
+    if (old.story.card.language != widget.story.card.language ||
+        !identical(old.story, widget.story)) {
+      _loadedUrl = null;
+      _prepareNarration();
+    }
+  }
+
+  SlideNarrationView? get _currentNarration =>
+      _index < _slides.length ? _slides[_index].narration : null;
+
+  /// Loads this page's narration and, in automatic mode, starts it.
+  Future<void> _prepareNarration() async {
+    final n = _currentNarration;
+    _positionMs = 0;
+    if (n == null || _mode == NarrationMode.off) {
+      await _player.stop();
+      _loadedUrl = null;
+      return;
+    }
+    try {
+      if (_loadedUrl != n.url) {
+        await _player.stop();
+        await _player.load(n.url);
+        await _player.setSpeed(_speed);
+        _loadedUrl = n.url;
+      }
+      if (_mode == NarrationMode.auto && !_paused && mounted) {
+        await _player.play();
+      }
+    } catch (_) {
+      _loadedUrl =
+          null; // offline or unsupported: reading still works without sound
+    }
+  }
+
+  Future<void> _togglePlay() async {
+    if (_audioPlaying) return _player.pause();
+    if (_loadedUrl == null) await _prepareNarration();
+    if (_loadedUrl != null) await _player.play();
+  }
+
+  Future<void> _cycleSpeed() async {
+    const speeds = [0.75, 1.0, 1.25];
+    setState(
+      () => _speed = speeds[(speeds.indexOf(_speed) + 1) % speeds.length],
+    );
+    await _player.setSpeed(_speed);
+  }
+
+  void _chooseLanguage() {
+    final t = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              t.narrationLanguage,
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            for (final code in widget.story.availableLanguages)
+              ListTile(
+                key: ValueKey('reader-lang-$code'),
+                minTileHeight: 56,
+                leading: Icon(
+                  code == widget.story.card.language
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: AppColors.brand,
+                ),
+                title: Text(
+                  AppLanguage.fromCode(code).nativeName,
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+                trailing: widget.story.narrationLanguages.contains(code)
+                    ? const Icon(Icons.volume_up_rounded)
+                    : null,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  if (code != widget.story.card.language) {
+                    widget.onLanguageChange?.call(code);
+                  }
+                },
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
   void dispose() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _player.dispose();
     _flushSave();
     _pages.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -128,6 +285,7 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
   void _onPageChanged(int i) {
     setState(() => _index = i);
     HapticFeedback.selectionClick();
+    _prepareNarration();
     if (i == _endIndex) {
       _queueSave(completed: true);
     } else {
@@ -200,6 +358,20 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
         setState(() => _bookmarkedSlideId = removing ? slideId : null);
       }
     }
+  }
+
+  /// The characters being spoken right now, only when the track has real timing data.
+  TextRange? _activeRange(StorySlideView slide) {
+    final timings = slide.narration?.timings;
+    if (timings == null || !_audioPlaying && _positionMs == 0) return null;
+    for (final t in timings) {
+      if (_positionMs >= t.startMs &&
+          _positionMs < t.endMs &&
+          t.end <= slide.text.length) {
+        return TextRange(start: t.start, end: t.end);
+      }
+    }
+    return null;
   }
 
   void _showFact(SlideFact fact) {
@@ -283,7 +455,11 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
                       onReadAgain: () => _pages.jumpToPage(0),
                       onExit: () => context.pop(),
                     )
-                  : _SlidePage(slide: _slides[i], onFact: _showFact),
+                  : _SlidePage(
+                      slide: _slides[i],
+                      onFact: _showFact,
+                      highlight: i == _index ? _activeRange(_slides[i]) : null,
+                    ),
             ),
           ),
           // Top controls
@@ -357,7 +533,10 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
                     key: const ValueKey('reader-pause'),
                     icon: Icons.pause_rounded,
                     label: t.pauseLabel,
-                    onPressed: () => setState(() => _paused = true),
+                    onPressed: () {
+                      _player.pause();
+                      setState(() => _paused = true);
+                    },
                   ),
                 ],
               ),
@@ -372,23 +551,71 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
               child: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      _RoundButton(
-                        key: const ValueKey('reader-prev'),
-                        icon: Icons.arrow_back_rounded,
-                        label: t.previousPage,
-                        size: 64,
-                        onPressed: _index == 0 ? null : () => _go(-1),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (_mode != NarrationMode.off &&
+                              _currentNarration != null) ...[
+                            _RoundButton(
+                              key: const ValueKey('narration-play'),
+                              icon: _audioPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.volume_up_rounded,
+                              label: _audioPlaying
+                                  ? t.pauseNarration
+                                  : t.playNarration,
+                              size: 64,
+                              active: _audioPlaying,
+                              onPressed: _togglePlay,
+                            ),
+                            _RoundButton(
+                              key: const ValueKey('narration-replay'),
+                              icon: Icons.replay_rounded,
+                              label: t.replayNarration,
+                              onPressed: () => _player.replay(),
+                            ),
+                            _PillButton(
+                              key: const ValueKey('narration-speed'),
+                              text: '${_speed == 1.0 ? '1' : _speed}×',
+                              label: t.narrationSpeed,
+                              onPressed: _cycleSpeed,
+                            ),
+                          ],
+                          if (widget.story.availableLanguages.length > 1) ...[
+                            _PillButton(
+                              key: const ValueKey('reader-language'),
+                              text: widget.story.card.language.toUpperCase(),
+                              label: t.narrationLanguage,
+                              onPressed: _chooseLanguage,
+                            ),
+                          ],
+                        ],
                       ),
-                      const Spacer(),
-                      _RoundButton(
-                        key: const ValueKey('reader-next'),
-                        icon: Icons.arrow_forward_rounded,
-                        label: t.nextPage,
-                        size: 64,
-                        primary: true,
-                        onPressed: () => _go(1),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _RoundButton(
+                            key: const ValueKey('reader-prev'),
+                            icon: Icons.arrow_back_rounded,
+                            label: t.previousPage,
+                            size: 64,
+                            onPressed: _index == 0 ? null : () => _go(-1),
+                          ),
+                          const Spacer(),
+                          _RoundButton(
+                            key: const ValueKey('reader-next'),
+                            icon: Icons.arrow_forward_rounded,
+                            label: t.nextPage,
+                            size: 64,
+                            primary: true,
+                            onPressed: () => _go(1),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -397,7 +624,12 @@ class _StoryReaderState extends ConsumerState<StoryReader> {
             ),
           if (_paused)
             _PauseOverlay(
-              onResume: () => setState(() => _paused = false),
+              onResume: () {
+                setState(() => _paused = false);
+                if (_mode == NarrationMode.auto && _loadedUrl != null) {
+                  _player.play();
+                }
+              },
               onExit: _exit,
             ),
         ],
@@ -447,9 +679,12 @@ class _PageTurn extends StatelessWidget {
 }
 
 class _SlidePage extends StatelessWidget {
-  const _SlidePage({required this.slide, required this.onFact});
+  const _SlidePage({required this.slide, required this.onFact, this.highlight});
   final StorySlideView slide;
   final void Function(SlideFact) onFact;
+
+  /// Read-along range (only when narration timings exist).
+  final TextRange? highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -465,13 +700,39 @@ class _SlidePage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            slide.text,
-            style: text.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              height: 1.45,
+          if (highlight == null)
+            Text(
+              slide.text,
+              key: const ValueKey('slide-text'),
+              style: text.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                height: 1.45,
+              ),
+            )
+          else
+            Text.rich(
+              key: const ValueKey('slide-text-highlighted'),
+              TextSpan(
+                style: text.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.45,
+                ),
+                children: [
+                  TextSpan(text: slide.text.substring(0, highlight!.start)),
+                  TextSpan(
+                    text: slide.text.substring(
+                      highlight!.start,
+                      highlight!.end,
+                    ),
+                    style: const TextStyle(
+                      backgroundColor: AppColors.sunSoft,
+                      color: AppColors.brandDark,
+                    ),
+                  ),
+                  TextSpan(text: slide.text.substring(highlight!.end)),
+                ],
+              ),
             ),
-          ),
           for (final d in slide.dialogue)
             Container(
               margin: const EdgeInsets.only(top: 10),
@@ -720,6 +981,50 @@ class _RoundButton extends StatelessWidget {
               color: onPressed == null
                   ? AppColors.line
                   : (primary ? Colors.white : AppColors.ink),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _PillButton extends StatelessWidget {
+  const _PillButton({
+    super.key,
+    required this.text,
+    required this.label,
+    required this.onPressed,
+  });
+  final String text;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: Semantics(
+      button: true,
+      label: '$label: $text',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.92),
+        shape: const StadiumBorder(),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onPressed,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ),

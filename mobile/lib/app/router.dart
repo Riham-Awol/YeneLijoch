@@ -29,7 +29,11 @@ import 'routes.dart';
 import 'splash_screen.dart';
 
 /// Decides where the user may be, based on sign-in state.
-String? authRedirect({required AsyncValue<AuthState> auth, required AsyncValue<ChildProfile?> activeChild, required String location}) {
+String? authRedirect({
+  required AsyncValue<AuthState> auth,
+  required AsyncValue<ChildProfile?> activeChild,
+  required String location,
+}) {
   if (!auth.hasValue) return location == Routes.splash ? null : Routes.splash;
   final state = auth.value;
   final isPublic = Routes.public.contains(location);
@@ -40,8 +44,12 @@ String? authRedirect({required AsyncValue<AuthState> auth, required AsyncValue<C
     return expired ? Routes.login : Routes.welcome;
   }
   if (isPublic || location == Routes.splash) return Routes.profiles;
-  final childArea = location == Routes.childHome || location.startsWith(Routes.explore) || location.startsWith(Routes.stories);
-  if (childArea && activeChild.hasValue && activeChild.value == null) return Routes.profiles;
+  final childArea =
+      location == Routes.childHome ||
+      location.startsWith(Routes.explore) ||
+      location.startsWith(Routes.stories);
+  if (childArea && activeChild.hasValue && activeChild.value == null)
+    return Routes.profiles;
   return null;
 }
 
@@ -65,31 +73,100 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.language, builder: (_, _) => const LanguageScreen()),
       GoRoute(path: Routes.consent, builder: (_, _) => const ConsentScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: Routes.login, builder: (_, s) => LoginScreen(notice: s.extra is String ? s.extra as String : null)),
-      GoRoute(path: Routes.forgotPassword, builder: (_, _) => const ForgotPasswordScreen()),
-      GoRoute(path: Routes.resetPassword, builder: (_, s) => ResetPasswordScreen(email: s.extra is String ? s.extra as String : '')),
-      GoRoute(path: Routes.profiles, builder: (_, _) => const ProfileSelectScreen()),
-      GoRoute(path: Routes.newProfile, builder: (_, _) => const ProfileFormScreen()),
-      GoRoute(path: Routes.avatarPicker, builder: (_, s) => AvatarPickerScreen(selected: s.extra as String?)),
+      GoRoute(
+        path: Routes.login,
+        builder: (_, s) =>
+            LoginScreen(notice: s.extra is String ? s.extra as String : null),
+      ),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (_, s) => ResetPasswordScreen(
+          email: s.extra is String ? s.extra as String : '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.profiles,
+        builder: (_, _) => const ProfileSelectScreen(),
+      ),
+      GoRoute(
+        path: Routes.newProfile,
+        builder: (_, _) => const ProfileFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.avatarPicker,
+        builder: (_, s) => AvatarPickerScreen(selected: s.extra as String?),
+      ),
       GoRoute(
         path: '/profiles/:id/edit',
         builder: (_, s) {
-          final fromExtra = s.extra is ChildProfile ? s.extra as ChildProfile : null;
+          final fromExtra = s.extra is ChildProfile
+              ? s.extra as ChildProfile
+              : null;
           final id = s.pathParameters['id'];
-          final existing = fromExtra ?? ref.read(profilesControllerProvider).value?.where((c) => c.id == id).firstOrNull;
-          return existing == null ? const ProfileSelectScreen() : ProfileFormScreen(existing: existing);
+          final existing =
+              fromExtra ??
+              ref
+                  .read(profilesControllerProvider)
+                  .value
+                  ?.where((c) => c.id == id)
+                  .firstOrNull;
+          return existing == null
+              ? const ProfileSelectScreen()
+              : ProfileFormScreen(existing: existing);
         },
       ),
-      GoRoute(path: Routes.childHome, builder: (_, _) => const ChildDashboardScreen()),
+      GoRoute(
+        path: Routes.childHome,
+        builder: (_, _) => const ChildDashboardScreen(),
+      ),
       GoRoute(path: Routes.explore, builder: (_, _) => const ExploreScreen()),
-      GoRoute(path: Routes.libraryCommunities, builder: (_, s) => CommunityListScreen(regionId: s.uri.queryParameters['region'], categoryId: s.uri.queryParameters['category'])),
-      GoRoute(path: '/explore/communities/:slug', builder: (_, s) => CommunityDetailScreen(slug: s.pathParameters['slug']!)),
-      GoRoute(path: Routes.libraryCategories, builder: (_, _) => const CategoryListScreen()),
-      GoRoute(path: '/explore/topics/:slug', builder: (_, s) => CategoryDetailScreen(slug: s.pathParameters['slug']!, communityId: s.uri.queryParameters['community'])),
-      GoRoute(path: Routes.stories, builder: (_, _) => const StoryLibraryScreen()),
-      GoRoute(path: '/stories/:slug', builder: (_, s) => StoryDetailScreen(slug: s.pathParameters['slug']!)),
-      GoRoute(path: '/stories/:slug/read', builder: (_, s) => StoryReaderScreen(slug: s.pathParameters['slug']!, startPage: int.tryParse(s.uri.queryParameters['page'] ?? '') ?? 1)),
-      GoRoute(path: Routes.librarySearch, builder: (_, s) => LibrarySearchScreen(query: s.uri.queryParameters['q'] ?? '')),
+      GoRoute(
+        path: Routes.libraryCommunities,
+        builder: (_, s) => CommunityListScreen(
+          regionId: s.uri.queryParameters['region'],
+          categoryId: s.uri.queryParameters['category'],
+        ),
+      ),
+      GoRoute(
+        path: '/explore/communities/:slug',
+        builder: (_, s) =>
+            CommunityDetailScreen(slug: s.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: Routes.libraryCategories,
+        builder: (_, _) => const CategoryListScreen(),
+      ),
+      GoRoute(
+        path: '/explore/topics/:slug',
+        builder: (_, s) => CategoryDetailScreen(
+          slug: s.pathParameters['slug']!,
+          communityId: s.uri.queryParameters['community'],
+        ),
+      ),
+      GoRoute(
+        path: Routes.stories,
+        builder: (_, _) => const StoryLibraryScreen(),
+      ),
+      GoRoute(
+        path: '/stories/:slug',
+        builder: (_, s) => StoryDetailScreen(slug: s.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: '/stories/:slug/read',
+        builder: (_, s) => StoryReaderScreen(
+          slug: s.pathParameters['slug']!,
+          startPage: int.tryParse(s.uri.queryParameters['page'] ?? '') ?? 1,
+        ),
+      ),
+      GoRoute(
+        path: Routes.librarySearch,
+        builder: (_, s) =>
+            LibrarySearchScreen(query: s.uri.queryParameters['q'] ?? ''),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

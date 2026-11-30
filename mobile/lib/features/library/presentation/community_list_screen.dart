@@ -14,7 +14,8 @@ class CommunityListScreen extends ConsumerStatefulWidget {
   final String? categoryId;
 
   @override
-  ConsumerState<CommunityListScreen> createState() => _CommunityListScreenState();
+  ConsumerState<CommunityListScreen> createState() =>
+      _CommunityListScreenState();
 }
 
 class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
@@ -26,27 +27,53 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final explore = ref.watch(exploreProvider).value;
-    final filter = CommunityFilter(q: _q.isEmpty ? null : _q, regionId: _region, categoryId: _category);
+    final filter = CommunityFilter(
+      q: _q.isEmpty ? null : _q,
+      regionId: _region,
+      categoryId: _category,
+    );
     final list = ref.watch(communityListProvider(filter));
 
     return Scaffold(
       appBar: AppBar(title: Text(t.communitiesTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         children: [
           TextField(
             key: const ValueKey('community-search'),
             textInputAction: TextInputAction.search,
-            decoration: InputDecoration(hintText: t.searchHint, prefixIcon: const Icon(Icons.search_rounded)),
+            decoration: InputDecoration(
+              hintText: t.searchHint,
+              prefixIcon: const Icon(Icons.search_rounded),
+            ),
             onSubmitted: (v) => setState(() => _q = v.trim()),
           ),
           const SizedBox(height: AppSpacing.md),
           if (explore != null) ...[
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              ChoiceChip(label: Text(t.allRegions), selected: _region == null, onSelected: (_) => setState(() => _region = null)),
-              for (final r in explore.regions)
-                ChoiceChip(key: ValueKey('region-${r.slug}'), label: Text(r.name), selected: _region == r.id, onSelected: (_) => setState(() => _region = _region == r.id ? null : r.id)),
-            ]),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(t.allRegions),
+                  selected: _region == null,
+                  onSelected: (_) => setState(() => _region = null),
+                ),
+                for (final r in explore.regions)
+                  ChoiceChip(
+                    key: ValueKey('region-${r.slug}'),
+                    label: Text(r.name),
+                    selected: _region == r.id,
+                    onSelected: (_) =>
+                        setState(() => _region = _region == r.id ? null : r.id),
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String?>(
               key: const ValueKey('category-filter'),
@@ -55,7 +82,11 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
               decoration: InputDecoration(labelText: t.categoriesTitle),
               items: [
                 DropdownMenuItem(value: null, child: Text(t.viewAll)),
-                for (final c in explore.categories) DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                for (final c in explore.categories)
+                  DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.name, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (v) => setState(() => _category = v),
             ),
@@ -65,8 +96,26 @@ class _CommunityListScreenState extends ConsumerState<CommunityListScreen> {
             value: list,
             onRetry: () => ref.invalidate(communityListProvider(filter)),
             builder: (items) => items.isEmpty
-                ? Padding(padding: const EdgeInsets.all(32), child: Text(t.noResults, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w700)))
-                : Column(children: [for (final c in items) Padding(padding: const EdgeInsets.only(bottom: 10), child: CommunityTile(community: c))]),
+                ? Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(
+                      t.noResults,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.inkMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final c in items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: CommunityTile(community: c),
+                        ),
+                    ],
+                  ),
           ),
         ],
       ),

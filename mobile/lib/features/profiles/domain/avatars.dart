@@ -27,4 +27,5 @@ const avatars = <AvatarDef>[
   AvatarDef('star', '⭐', Color(0xFFE6E0FF), 'Star'),
 ];
 
-AvatarDef avatarFor(String key) => avatars.firstWhere((a) => a.key == key, orElse: () => avatars.first);
+AvatarDef avatarFor(String key) =>
+    avatars.firstWhere((a) => a.key == key, orElse: () => avatars.first);

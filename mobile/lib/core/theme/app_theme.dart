@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -20,8 +21,14 @@ abstract final class AppTheme {
       error: AppColors.error,
     );
 
-    TextStyle s(double size, FontWeight w, {double height = 1.25}) =>
-        TextStyle(fontFamily: kFontFamily, fontFamilyFallback: kFontFallback, fontSize: size, fontWeight: w, height: height, color: AppColors.ink);
+    TextStyle s(double size, FontWeight w, {double height = 1.25}) => TextStyle(
+      fontFamily: kFontFamily,
+      fontFamilyFallback: kFontFallback,
+      fontSize: size,
+      fontWeight: w,
+      height: height,
+      color: AppColors.ink,
+    );
 
     final text = TextTheme(
       displayLarge: s(44, FontWeight.w800, height: 1.1),
@@ -40,7 +47,9 @@ abstract final class AppTheme {
       labelSmall: s(13, FontWeight.w700),
     );
 
-    final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg));
+    final rounded = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+    );
     const buttonSize = Size(64, AppSpacing.minTouchTarget);
 
     return ThemeData(
@@ -59,7 +68,12 @@ abstract final class AppTheme {
         titleTextStyle: text.titleLarge,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: buttonSize, shape: rounded, textStyle: text.labelLarge, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg)),
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: rounded,
+          textStyle: text.labelLarge,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -72,30 +86,65 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: text.labelMedium, foregroundColor: AppColors.brandDark),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          textStyle: text.labelMedium,
+          foregroundColor: AppColors.brandDark,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.line, width: 2)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.line, width: 2)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.brand, width: 2.5)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd), borderSide: const BorderSide(color: AppColors.error, width: 2)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 18,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: const BorderSide(color: AppColors.line, width: 2),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: const BorderSide(color: AppColors.line, width: 2),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: const BorderSide(color: AppColors.brand, width: 2.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderSide: const BorderSide(color: AppColors.error, width: 2),
+        ),
         labelStyle: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
       ),
       cardTheme: CardThemeData(
         color: AppColors.card,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusLg), side: const BorderSide(color: AppColors.line, width: 2)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          side: const BorderSide(color: AppColors.line, width: 2),
+        ),
       ),
-      chipTheme: ChipThemeData(shape: StadiumBorder(side: const BorderSide(color: AppColors.line, width: 2)), labelStyle: text.labelMedium, padding: const EdgeInsets.all(10)),
-      snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMd))),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      }),
+      chipTheme: ChipThemeData(
+        shape: StadiumBorder(
+          side: const BorderSide(color: AppColors.line, width: 2),
+        ),
+        labelStyle: text.labelMedium,
+        padding: const EdgeInsets.all(10),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 }

@@ -9,7 +9,12 @@ import 'token_storage.dart';
 /// the tokens once (single-flight, so parallel requests share one refresh) and retries.
 /// If refreshing fails, tokens are cleared and [onSessionExpired] fires.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required this.storage, required this.refreshDio, required this.retryDio, required this.onSessionExpired});
+  AuthInterceptor({
+    required this.storage,
+    required this.refreshDio,
+    required this.retryDio,
+    required this.onSessionExpired,
+  });
 
   final TokenStorage storage;
 
@@ -26,19 +31,29 @@ class AuthInterceptor extends Interceptor {
   static Options skipAuth() => Options(extra: {_skip: true});
 
   @override
-  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     if (options.extra[_skip] != true) {
       final tokens = await storage.readTokens();
-      if (tokens != null) options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+      if (tokens != null)
+        options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
     }
     handler.next(options);
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final req = err.requestOptions;
     final unauthorized = err.response?.statusCode == 401;
-    if (!unauthorized || req.extra[_skip] == true || req.extra['retried'] == true) return handler.next(err);
+    if (!unauthorized ||
+        req.extra[_skip] == true ||
+        req.extra['retried'] == true)
+      return handler.next(err);
 
     final current = await storage.readTokens();
     if (current == null) return handler.next(err);
@@ -60,12 +75,19 @@ class AuthInterceptor extends Interceptor {
     final completer = _refreshing = Completer<AuthTokens?>();
     () async {
       try {
-        final res = await refreshDio.post<Map<String, dynamic>>('/auth/refresh', data: {'refreshToken': current.refreshToken});
-        final tokens = AuthTokens.fromJson(res.data!['tokens'] as Map<String, dynamic>);
+        final res = await refreshDio.post<Map<String, dynamic>>(
+          '/auth/refresh',
+          data: {'refreshToken': current.refreshToken},
+        );
+        final tokens = AuthTokens.fromJson(
+          res.data!['tokens'] as Map<String, dynamic>,
+        );
         await storage.saveTokens(tokens);
         completer.complete(tokens);
       } catch (e) {
-        final isAuthFailure = e is DioException && (e.response?.statusCode == 401 || e.response?.statusCode == 422);
+        final isAuthFailure =
+            e is DioException &&
+            (e.response?.statusCode == 401 || e.response?.statusCode == 422);
         if (isAuthFailure) {
           await storage.clear();
           onSessionExpired();

@@ -16,6 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fakes.dart';
 import 'fake_library.dart';
 import 'fake_stories.dart';
+import 'fake_narration.dart';
+
+import 'package:little_ethiopia/features/narration/narration_player.dart';
 
 class FakeHealthRepository implements HealthRepository {
   FakeHealthRepository({this.ok = true, this.fail = false});
@@ -29,7 +32,16 @@ class FakeHealthRepository implements HealthRepository {
 }
 
 class TestApp {
-  TestApp(this.container, this.prefs, this.storage, this.auth, this.profiles, this.library, this.stories);
+  TestApp(
+    this.container,
+    this.prefs,
+    this.storage,
+    this.auth,
+    this.profiles,
+    this.library,
+    this.stories,
+    this.player,
+  );
   final ProviderContainer container;
   final SharedPreferences prefs;
   final InMemoryTokenStorage storage;
@@ -37,6 +49,7 @@ class TestApp {
   final FakeProfilesRepository profiles;
   final FakeLibraryRepository library;
   final FakeStoriesRepository stories;
+  final FakeNarrationPlayer player;
 }
 
 /// Pumps the full app with in-memory storage and fake API repositories.
@@ -63,19 +76,39 @@ Future<TestApp> pumpApp(
   final fakeProfiles = profiles ?? FakeProfilesRepository();
   final fakeLibrary = library ?? FakeLibraryRepository();
   final fakeStories = stories ?? FakeStoriesRepository();
+  final player = FakeNarrationPlayer();
 
-  final container = ProviderContainer(overrides: [
-    sharedPreferencesProvider.overrideWithValue(instance),
-    tokenStorageProvider.overrideWithValue(storage),
-    healthRepositoryProvider.overrideWithValue(health ?? FakeHealthRepository()),
-    authRepositoryProvider.overrideWithValue(fakeAuth),
-    profilesRepositoryProvider.overrideWithValue(fakeProfiles),
-    libraryRepositoryProvider.overrideWithValue(fakeLibrary),
-    storiesRepositoryProvider.overrideWithValue(fakeStories),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(instance),
+      tokenStorageProvider.overrideWithValue(storage),
+      healthRepositoryProvider.overrideWithValue(
+        health ?? FakeHealthRepository(),
+      ),
+      authRepositoryProvider.overrideWithValue(fakeAuth),
+      profilesRepositoryProvider.overrideWithValue(fakeProfiles),
+      libraryRepositoryProvider.overrideWithValue(fakeLibrary),
+      storiesRepositoryProvider.overrideWithValue(fakeStories),
+      narrationPlayerFactoryProvider.overrideWithValue(() => player),
+    ],
+  );
   addTearDown(container.dispose);
 
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const LittleEthiopiaApp()));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const LittleEthiopiaApp(),
+    ),
+  );
   await tester.pumpAndSettle();
-  return TestApp(container, instance, storage, fakeAuth, fakeProfiles, fakeLibrary, fakeStories);
+  return TestApp(
+    container,
+    instance,
+    storage,
+    fakeAuth,
+    fakeProfiles,
+    fakeLibrary,
+    fakeStories,
+    player,
+  );
 }

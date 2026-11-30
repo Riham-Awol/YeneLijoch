@@ -100,6 +100,7 @@ See **[API.md](API.md)** for the full reference. It covers health, parent authen
 | `story_characters` + `character_translations` | Reusable character references (image, clothing, consistency notes, fictional or historical) |
 | `story_slides` + `slide_translations` | Pages with an explicit `position`, illustration and optional cultural fact |
 | `slide_dialogue` + `dialogue_translations` | Character lines on a slide |
+| `slide_narrations` | One audio track per slide per language (`media_assets`), with optional word `timings` |
 | `story_bookmarks`, `reading_progress` | Per child: favourite or bookmarked page, and last page, completions and last read time |
 
 **Multilingual pattern.**
@@ -107,6 +108,7 @@ See **[API.md](API.md)** for the full reference. It covers health, parent authen
 - Every translatable entity has a `<entity>_translations` table with one row per language (`en`, `am`, `om`), unique on `(parentId, language)`.
 - Structural records are soft-archived with `archivedAt`.
 - Reviewable content uses `ContentStatus` (`DRAFT`, `IN_REVIEW`, `APPROVED`, `PUBLISHED`, `ARCHIVED`) plus review fields: submitted by/at, reviewed by/at, notes, published by/at.
+- **Language review (Phase 5):** a `TranslationStatus` (`DRAFT`, `IN_REVIEW`, `APPROVED`, `REJECTED`) sits on `story_translations` (the language version header) and `fact_translations`. A version is shown to children only when it is `APPROVED`. `languageReport()` in `stories/story.shared.js` computes completeness, narration coverage and `isFullyMultilingual`.
 - The workflow rules live in one place, `backend/src/lib/workflow.js`, and are reused for stories, quizzes and games.
 
 The design is **data-minimised by design**. Children have no logins, no photos and no full date of birth. See [SECURITY.md](SECURITY.md).
@@ -175,6 +177,7 @@ Admin:   POST /admin/auth/login ─▶ { accessToken } + httpOnly cookie le_admi
   - Nunito covers Latin script: English and Afaan Oromoo (Qubee).
   - Noto Sans Ethiopic covers Ge'ez script (Amharic). It is set as the fallback font for the whole theme.
 - **Environments:** `--dart-define-from-file=env/<name>.json`. These files hold `APP_ENV` and `API_BASE_URL`, and never secrets.
+- **Narration:** `just_audio` behind the `NarrationPlayer` interface (`narrationPlayerFactoryProvider`), so widget tests use a fake player. Audio is cached with `LockCachingAudioSource`, and text is highlighted only when the track has timing data.
 - **Folder structure:** organized by feature.
 
 ```
@@ -193,7 +196,8 @@ mobile/lib/
 │   │                            language / consent / register / login / forgot / reset screens
 │   ├── library/                 LibraryRepository, Explore, community list/detail, topics, fact cards, search
 │   ├── stories/                 StoriesRepository, story library (featured, continue reading, favourites,
-│   │                            collections, search), story details, full-screen reader
+│   │                            collections, search), story details, full-screen reader with language picker
+│   ├── narration/               NarrationPlayer interface + just_audio implementation (cached audio)
 │   ├── profiles/                ProfilesRepository, profiles + active-child controllers,
 │   │                            "Who's reading?", profile form, avatar picker
 │   └── child_home/              child dashboard (placeholder until stories arrive)

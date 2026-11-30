@@ -8,9 +8,14 @@ class AppConfig {
 
   factory AppConfig.fromEnvironment() {
     const env = String.fromEnvironment('APP_ENV', defaultValue: 'development');
-    const url = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:4000/api/v1');
+    const url = String.fromEnvironment(
+      'API_BASE_URL',
+      defaultValue: 'http://10.0.2.2:4000/api/v1',
+    );
     return AppConfig(
-      environment: env == 'production' ? AppEnvironment.production : AppEnvironment.development,
+      environment: env == 'production'
+          ? AppEnvironment.production
+          : AppEnvironment.development,
       apiBaseUrl: url.endsWith('/') ? url.substring(0, url.length - 1) : url,
     );
   }

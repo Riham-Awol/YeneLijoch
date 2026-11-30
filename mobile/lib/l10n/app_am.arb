@@ -146,5 +146,12 @@
   "removeFavorite": "ከምወዳቸው አስወግድ",
   "searchStoriesHint": "ታሪኮችን ፈልግ",
   "noStoriesYet": "እዚህ ገና ታሪክ የለም። ተጨማሪ በቅርቡ ይመጣል!",
-  "storyByPage": "ገጽ {page}"
+  "storyByPage": "ገጽ {page}",
+  "playNarration": "አዳምጥ",
+  "pauseNarration": "ንባቡን አቁም",
+  "replayNarration": "እንደገና አዳምጥ",
+  "narrationSpeed": "የንባብ ፍጥነት",
+  "narrationLanguage": "የታሪክ ቋንቋ",
+  "appLanguage": "የመተግበሪያው ቋንቋ",
+  "noNarration": "በዚህ ገጽ ላይ ትረካ የለም"
 }

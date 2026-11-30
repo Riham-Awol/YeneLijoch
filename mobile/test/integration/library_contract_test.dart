@@ -11,12 +11,22 @@ import 'package:little_ethiopia/features/library/data/library_repository.dart';
 
 void main() {
   final baseUrl = Platform.environment['LE_API_BASE_URL'];
-  final skip = baseUrl == null ? 'Set LE_API_BASE_URL to run against a live API' : null;
+  final skip = baseUrl == null
+      ? 'Set LE_API_BASE_URL to run against a live API'
+      : null;
 
   test('reads the seeded library in all three languages', () async {
     final storage = InMemoryTokenStorage();
     final options = BaseOptions(baseUrl: baseUrl!);
-    final dio = Dio(options)..interceptors.add(AuthInterceptor(storage: storage, refreshDio: Dio(options), retryDio: Dio(options), onSessionExpired: () {}));
+    final dio = Dio(options)
+      ..interceptors.add(
+        AuthInterceptor(
+          storage: storage,
+          refreshDio: Dio(options),
+          retryDio: Dio(options),
+          onSessionExpired: () {},
+        ),
+      );
     final auth = AuthRepository(dio);
     final session = await auth.register(
       fullName: 'Library Contract',
@@ -30,7 +40,10 @@ void main() {
     final lib = LibraryRepository(dio);
 
     final en = await lib.explore(lang: 'en', age: 6);
-    expect(en.communities.map((c) => c.slug), containsAll(['oromo', 'amhara', 'tigrayan', 'somali', 'sidama']));
+    expect(
+      en.communities.map((c) => c.slug),
+      containsAll(['oromo', 'amhara', 'tigrayan', 'somali', 'sidama']),
+    );
     expect(en.categories.length, 14);
     expect(en.communities.every((c) => c.isSample && c.isPlaceholder), isTrue);
 
@@ -42,7 +55,9 @@ void main() {
     expect(om.regions.first.locations.first.name, 'Hawaasaa');
 
     final young = await lib.community('oromo', lang: 'en', age: 4);
-    expect(young.facts.map((f) => f.title), ['Writing Afaan Oromoo']); // Gadaa is for 6+
+    expect(young.facts.map((f) => f.title), [
+      'Writing Afaan Oromoo',
+    ]); // Gadaa is for 6+
 
     final results = await lib.search('Lalibela', lang: 'en');
     expect(results.facts.first.title, 'The churches of Lalibela');

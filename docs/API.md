@@ -268,7 +268,33 @@ Editing the content of an item that is in review, approved or published sends it
 - every character has a name;
 - any attached facts are published.
 
-**Re-review.** Any content change to a story that is in review, approved or published puts it back to `DRAFT`.
+**Re-review.** A change to the story itself, or to its original-language text, puts a story that is in review, approved or published back to `DRAFT`. Text changes in another language only send **that language version** back to `DRAFT`; the published story stays live in its other approved languages.
+
+### Language versions and narration (Phase 5)
+
+Every story has one version per language (`en`, `am`, `om`). Each version has its own review status: `DRAFT → IN_REVIEW → APPROVED`, or `REJECTED`.
+
+| Method | Path | Body | Permission |
+|---|---|---|---|
+| GET | `/admin/stories/:id/languages` | — | `stories:read` |
+| GET | `/admin/stories/reviewers/language` | — | `stories:read`. Returns active Language Reviewers. |
+| POST | `/admin/stories/:id/languages/:lang/assign` | `{ reviewerId \| null }` | `stories:publish` |
+| POST | `/admin/stories/:id/languages/:lang/submit` | — | `stories:write`. `422 CONTENT_INCOMPLETE` if any title, slide or dialogue text is missing. |
+| POST | `/admin/stories/:id/languages/:lang/approve` | `{ notes? }` | `reviews:language`. Not your own submission (`403 SELF_REVIEW`), and only the assigned reviewer when one is set. |
+| POST | `/admin/stories/:id/languages/:lang/reject` | `{ notes }` (required) | `reviews:language` |
+| PUT | `/admin/stories/:id/slides/:slideId/narrations/:lang` | `{ mediaAssetId, timings? }` | `stories:write`. The asset must be audio uploaded with purpose `NARRATION`. |
+| DELETE | `/admin/stories/:id/slides/:slideId/narrations/:lang` | — | `stories:write` |
+
+**The language report.** `GET /languages` and `story.languageReport` both return:
+
+- `languages: [{ language, isOriginal, exists, status, assignedReviewerId, textComplete, missing: [...], narration: { narrated, total, complete }, complete }]`;
+- `isFullyMultilingual`, which is true only when **every** language is approved, has all its text, and has narration on every slide.
+
+**Timings** are optional: `[{ startMs, endMs, start, end }]`. They mean that characters `start` to `end` of the slide text in that language are spoken between `startMs` and `endMs`. They are checked against the text length and the audio duration, and must be in order. Without timings, the app never highlights words.
+
+**Publishing** also requires the original-language version to be `APPROVED`.
+
+Cultural facts follow the same idea: `POST /admin/library/facts/:id/languages/:lang/{approve,reject}` needs `reviews:language`. Children only see fact translations that are approved. Editing an `am` or `om` fact translation needs only a new language review. Editing the English text also needs a new cultural review.
 
 ## Stories: reading (parent Bearer token)
 
@@ -276,7 +302,7 @@ Editing the content of an item that is in review, approved or published sends it
 |---|---|---|
 | GET | `/stories` | `lang`, `age`, `q`, `categoryId`, `communityId`, `featured`, paging. Returns published story cards. |
 | GET | `/stories/home` | `{ featured, newest, collections: [{ type: category\|community, title, stories }] }` |
-| GET | `/stories/:idOrSlug` | The whole story for the reader: characters, slides with responsive illustration URLs, dialogue and the fact pop-up. All text is in **one** language: the requested one if it exists, otherwise the original (`isFallback: true`). |
+| GET | `/stories/:idOrSlug` | The whole story for the reader: characters, slides with responsive illustration URLs, dialogue and the fact pop-up. All text is in **one** language: the requested one if that version is **approved**, otherwise the original (`isFallback: true`). Also returns `availableLanguages`, `narrationLanguages`, `isFullyMultilingual`, and per slide `narration: { url, mimeType, durationMs, timings } \| null`. |
 | GET | `/children/:childId/reading` | Continue-reading list |
 | GET / PUT | `/children/:childId/reading/:storyId` | PUT `{ slideId, completed? }`. Completion only counts on the last slide. |
 | GET | `/children/:childId/bookmarks` | The child's bookmarked (favourite) stories |

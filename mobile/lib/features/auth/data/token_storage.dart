@@ -14,7 +14,8 @@ abstract class TokenStorage {
 }
 
 class SecureTokenStorage implements TokenStorage {
-  SecureTokenStorage([FlutterSecureStorage? storage]) : _s = storage ?? const FlutterSecureStorage();
+  SecureTokenStorage([FlutterSecureStorage? storage])
+    : _s = storage ?? const FlutterSecureStorage();
   final FlutterSecureStorage _s;
 
   static const _access = 'auth.accessToken';
@@ -47,7 +48,8 @@ class SecureTokenStorage implements TokenStorage {
   }
 
   @override
-  Future<void> saveParent(Parent p) => _s.write(key: _parent, value: jsonEncode(p.toJson()));
+  Future<void> saveParent(Parent p) =>
+      _s.write(key: _parent, value: jsonEncode(p.toJson()));
 
   @override
   Future<void> clear() async {

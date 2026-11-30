@@ -236,5 +236,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "playNarration": "Listen",
+  "pauseNarration": "Pause reading aloud",
+  "replayNarration": "Listen again",
+  "narrationSpeed": "Reading speed",
+  "narrationLanguage": "Story language",
+  "appLanguage": "App language",
+  "noNarration": "No narration on this page"
 }
