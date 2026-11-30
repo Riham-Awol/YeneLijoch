@@ -1,0 +1,11 @@
+{
+  "name": "YeneLijoch · የኔ ልጆች",
+  "short_name": "YeneLijoch",
+  "description": "Ethiopian culture for kids: picture stories, Amharic words, Fidel and games.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff9ee",
+  "theme_color": "#2f8f5b",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
