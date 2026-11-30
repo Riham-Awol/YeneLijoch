@@ -842,7 +842,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ages {min}–{max}'**
-  String agesLabel(int max, int min);
+  String agesLabel(int min, int max);
 
   /// No description provided for @whatYoullLearn.
   ///
@@ -860,7 +860,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Page {current} of {total}'**
-  String pageOf(int total, int current);
+  String pageOf(int current, int total);
 
   /// No description provided for @pagesCount.
   ///

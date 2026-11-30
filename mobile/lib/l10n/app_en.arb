@@ -182,10 +182,10 @@
   "agesLabel": "Ages {min}–{max}",
   "@agesLabel": {
     "placeholders": {
-      "max": {
+      "min": {
         "type": "int"
       },
-      "min": {
+      "max": {
         "type": "int"
       }
     }
@@ -195,10 +195,10 @@
   "pageOf": "Page {current} of {total}",
   "@pageOf": {
     "placeholders": {
-      "total": {
+      "current": {
         "type": "int"
       },
-      "current": {
+      "total": {
         "type": "int"
       }
     }

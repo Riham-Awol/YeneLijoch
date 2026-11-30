@@ -214,6 +214,76 @@ Workflow: `POST /:id/{submit|approve|reject|publish|unpublish|archive|restore}` 
 
 Editing the content of an item that is in review, approved or published sends it back to **DRAFT**, so the change must be reviewed again.
 
+## Media (`/admin/media`, staff)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/admin/media` | `multipart/form-data` with `file` and `purpose`. `purpose` is one of `STORY_COVER`, `SLIDE_ILLUSTRATION`, `CHARACTER_REFERENCE`, `NARRATION`, `VOCABULARY`, `ACTIVITY`, `GENERAL`. Needs a write permission. |
+| GET | `/admin/media` | `purpose`, `kind`, `page`, `pageSize` |
+| GET | `/admin/media/:id` | — |
+| POST | `/admin/media/:id/archive` | — |
+
+**How uploads are checked and stored:**
+
+- **File type** is detected from the file's bytes, not its name.
+  - Images: PNG, JPEG, WebP, AVIF.
+  - Audio: MP3, M4A, OGG, WAV, WebM.
+  - Anything else returns `422 INVALID_MEDIA`.
+- **Images:**
+  - Must be at least 200×200 px and at most 15 MB.
+  - Rotated upright and stripped of metadata.
+  - Stored as WebP, plus 480, 960 and 1600 px variants. Images are never upscaled.
+- **Audio:** stored as uploaded, and its duration is read.
+- **Response:** `{ asset: { id, kind, url, width, height, durationMs, variants: { "480": { url, width, height } … } } }`.
+
+## Stories: editor (`/admin/stories`, staff)
+
+| Step | Method | Path | Body |
+|---|---|---|---|
+| — | GET | `/admin/stories` | Filters: `q`, `status`, `communityId`, `categoryId`, `isFeatured`, plus paging |
+| — | GET | `/admin/stories/:id` | Full story: info, characters, slides, dialogue and `checklist` |
+| 1 | POST | `/admin/stories` | `translations.{lang}.{title, description, learningObjectives}`, `kind` (FICTION/FOLKTALE/NONFICTION), `originalLanguage`, `coverAssetId`, `minAge`, `maxAge`, `communityIds`, `categoryIds` |
+| 1 | PATCH | `/admin/stories/:id` | Same fields, partial. `isFeatured` needs `stories:publish`. |
+| 2 | POST | `/admin/stories/:id/characters` | `translations.{lang}.{name, description, clothingDescription}`, `isFictional`, `referenceAssetId`, `visualNotes`, `sortOrder` |
+| 2 | PATCH / DELETE | `/admin/stories/:id/characters/:characterId` | A character who still speaks on a slide cannot be deleted (`409`). |
+| 3 | POST | `/admin/stories/:id/slides` | `position?` (insert there), `illustrationAssetId`, `factId`, `translations.{lang}.text`, `dialogue: [{ characterId, translations.{lang}.line }]` |
+| 3 | PATCH | `/admin/stories/:id/slides/:slideId` | Any slide field. Sending only `illustrationAssetId` replaces the picture and leaves the text alone. |
+| 3 | DELETE | `/admin/stories/:id/slides/:slideId` | Later slides move up one position |
+| 3 | PUT | `/admin/stories/:id/slides/order` | `{ slideIds: [...] }`: every slide exactly once |
+| 4 | GET | `/admin/stories/:id/checklist` | `{ complete, problems: [{ code, message, slideId? }] }` |
+| 4 | POST | `/admin/stories/:id/{submit,approve,reject,publish,unpublish,archive,restore}` | Same workflow as library content. Uses `stories:write` and `stories:publish`. |
+
+**IDs and order.**
+
+- Story, slide, character and dialogue IDs never change.
+- Every slide has an explicit `position` from 1 to N, unique within its story.
+
+**The checklist blocks submitting until all of the following are true:**
+
+- the story has a title and description in its original language;
+- it has a cover, at least one category and a valid age range;
+- it has at least 3 slides;
+- every slide has an illustration and text;
+- every dialogue line has text;
+- every character has a name;
+- any attached facts are published.
+
+**Re-review.** Any content change to a story that is in review, approved or published puts it back to `DRAFT`.
+
+## Stories: reading (parent Bearer token)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/stories` | `lang`, `age`, `q`, `categoryId`, `communityId`, `featured`, paging. Returns published story cards. |
+| GET | `/stories/home` | `{ featured, newest, collections: [{ type: category\|community, title, stories }] }` |
+| GET | `/stories/:idOrSlug` | The whole story for the reader: characters, slides with responsive illustration URLs, dialogue and the fact pop-up. All text is in **one** language: the requested one if it exists, otherwise the original (`isFallback: true`). |
+| GET | `/children/:childId/reading` | Continue-reading list |
+| GET / PUT | `/children/:childId/reading/:storyId` | PUT `{ slideId, completed? }`. Completion only counts on the last slide. |
+| GET | `/children/:childId/bookmarks` | The child's bookmarked (favourite) stories |
+| PUT / DELETE | `/children/:childId/bookmarks/:storyId` | PUT `{ slideId? }` adds or moves the bookmark |
+
+Reading state is only allowed for published stories and for the parent's own children. Anything else returns `404`.
+
 ### Roles and permissions
 
 | Permission | Super Admin | Content Admin | Story Editor | Cultural Reviewer | Language Reviewer | Educator |

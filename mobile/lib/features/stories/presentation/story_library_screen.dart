@@ -29,7 +29,10 @@ class _StoryLibraryScreenState extends ConsumerState<StoryLibraryScreen> {
     final home = ref.watch(storyHomeProvider);
     final cont = ref.watch(continueReadingProvider).value ?? const [];
     final favs = ref.watch(bookmarksProvider).value ?? const [];
-    final inProgress = {for (final c in cont.where((c) => !c.position.completed)) c.story.id: c.position.slidePosition};
+    final inProgress = {
+      for (final c in cont.where((c) => !c.position.completed))
+        c.story.id: c.position.slidePosition,
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(t.storiesTitle)),
@@ -37,7 +40,12 @@ class _StoryLibraryScreenState extends ConsumerState<StoryLibraryScreen> {
         onRefresh: () async {
           ref.invalidate(continueReadingProvider);
           ref.invalidate(bookmarksProvider);
-          await ref.refresh(storyHomeProvider.future).catchError((Object _) => const StoryHome(featured: [], newest: [], collections: []));
+          await ref
+              .refresh(storyHomeProvider.future)
+              .catchError(
+                (Object _) =>
+                    const StoryHome(featured: [], newest: [], collections: []),
+              );
         },
         child: ListView(
           padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -47,29 +55,56 @@ class _StoryLibraryScreenState extends ConsumerState<StoryLibraryScreen> {
               child: TextField(
                 key: const ValueKey('story-search'),
                 textInputAction: TextInputAction.search,
-                decoration: InputDecoration(hintText: t.searchStoriesHint, prefixIcon: const Icon(Icons.search_rounded)),
+                decoration: InputDecoration(
+                  hintText: t.searchStoriesHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                ),
                 onSubmitted: (v) => setState(() => _q = v.trim()),
               ),
             ),
-            if (_q.isNotEmpty) _SearchResults(q: _q) else
+            if (_q.isNotEmpty)
+              _SearchResults(q: _q)
+            else
               AsyncBody(
                 value: home,
                 onRetry: () => ref.invalidate(storyHomeProvider),
                 builder: (h) {
                   if (h.newest.isEmpty) {
-                    return Padding(padding: const EdgeInsets.all(32), child: Text(t.noStoriesYet, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w700)));
+                    return Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        t.noStoriesYet,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.inkMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
                   }
-                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (h.featured.isNotEmpty) _Featured(stories: h.featured),
-                    StoryShelf(
-                      title: t.continueReading,
-                      stories: [for (final c in cont.where((c) => !c.position.completed)) c.story],
-                      labelFor: (s) => t.storyByPage(inProgress[s.id] ?? 1),
-                    ),
-                    StoryShelf(title: t.favoritesTitle, stories: [for (final b in favs) b.story]),
-                    StoryShelf(title: t.newestStories, stories: h.newest),
-                    for (final c in h.collections) StoryShelf(title: c.title, stories: c.stories),
-                  ]);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (h.featured.isNotEmpty) _Featured(stories: h.featured),
+                      StoryShelf(
+                        title: t.continueReading,
+                        stories: [
+                          for (final c in cont.where(
+                            (c) => !c.position.completed,
+                          ))
+                            c.story,
+                        ],
+                        labelFor: (s) => t.storyByPage(inProgress[s.id] ?? 1),
+                      ),
+                      StoryShelf(
+                        title: t.favoritesTitle,
+                        stories: [for (final b in favs) b.story],
+                      ),
+                      StoryShelf(title: t.newestStories, stories: h.newest),
+                      for (final c in h.collections)
+                        StoryShelf(title: c.title, stories: c.stories),
+                    ],
+                  );
                 },
               ),
           ],
@@ -86,39 +121,70 @@ class _Featured extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg), child: SectionTitle(t.featuredStories)),
-      SizedBox(
-        height: 230,
-        child: PageView.builder(
-          controller: PageController(viewportFraction: 0.88),
-          itemCount: stories.length,
-          itemBuilder: (_, i) {
-            final s = stories[i];
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                child: InkWell(
-                  key: ValueKey('featured-${s.slug}'),
-                  onTap: () => context.push(Routes.storyDetail(s.slug)),
-                  child: Stack(fit: StackFit.expand, children: [
-                    StoryImageView(image: s.cover, semanticLabel: s.title),
-                    const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xCC000000)], stops: [0.45, 1]))),
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 14,
-                      child: Text(s.title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white), maxLines: 2),
-                    ),
-                  ]),
-                ),
-              ),
-            );
-          },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: SectionTitle(t.featuredStories),
         ),
-      ),
-    ]);
+        SizedBox(
+          height: 230,
+          child: PageView.builder(
+            controller: PageController(viewportFraction: 0.88),
+            itemCount: stories.length,
+            itemBuilder: (_, i) {
+              final s = stories[i];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Semantics(
+                  button: true,
+                  label: s.title,
+                  excludeSemantics: true,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                    child: InkWell(
+                      key: ValueKey('featured-${s.slug}'),
+                      onTap: () => context.push(Routes.storyDetail(s.slug)),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          StoryImageView(
+                            image: s.cover,
+                            semanticLabel: s.title,
+                          ),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Color(0xCC000000)],
+                                stops: [0.45, 1],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 16,
+                            right: 16,
+                            bottom: 14,
+                            child: Text(
+                              s.title,
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(color: Colors.white),
+                              maxLines: 2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -133,10 +199,22 @@ class _SearchResults extends ConsumerWidget {
       value: results,
       onRetry: () => ref.invalidate(storySearchProvider(q)),
       builder: (list) => list.isEmpty
-          ? Padding(padding: const EdgeInsets.all(32), child: Text(AppLocalizations.of(context).noResults, textAlign: TextAlign.center))
+          ? Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text(
+                AppLocalizations.of(context).noResults,
+                textAlign: TextAlign.center,
+              ),
+            )
           : Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
-              child: TileGrid(minTileWidth: 200, children: [for (final s in list) StoryCardView(story: s, width: double.infinity)]),
+              child: TileGrid(
+                minTileWidth: 200,
+                children: [
+                  for (final s in list)
+                    StoryCardView(story: s, width: double.infinity),
+                ],
+              ),
             ),
     );
   }

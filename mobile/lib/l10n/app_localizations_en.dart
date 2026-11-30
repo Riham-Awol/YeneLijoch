@@ -418,7 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readAgain => 'Read again';
 
   @override
-  String agesLabel(int max, int min) {
+  String agesLabel(int min, int max) {
     return 'Ages $min–$max';
   }
 
@@ -429,7 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charactersTitle => 'Characters';
 
   @override
-  String pageOf(int total, int current) {
+  String pageOf(int current, int total) {
     return 'Page $current of $total';
   }
 

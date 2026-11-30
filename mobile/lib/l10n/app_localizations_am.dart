@@ -407,7 +407,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get readAgain => 'እንደገና አንብብ';
 
   @override
-  String agesLabel(int max, int min) {
+  String agesLabel(int min, int max) {
     return 'ዕድሜ $min–$max';
   }
 
@@ -418,7 +418,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get charactersTitle => 'ገጸ ባሕርያት';
 
   @override
-  String pageOf(int total, int current) {
+  String pageOf(int current, int total) {
     return 'ገጽ $current ከ$total';
   }
 

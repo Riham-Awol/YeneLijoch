@@ -243,6 +243,9 @@ cd mobile; flutter run --dart-define-from-file=env/development.json
 | `PRIVACY_CONSENT_VERSION` | no | `1.0` | Raise it when the privacy notice changes |
 | `MAX_CHILD_PROFILES` | no | `8` | |
 | `ADMIN_COOKIE_SAMESITE` / `ADMIN_COOKIE_SECURE` | no | `strict` / auto | See [SECURITY.md](SECURITY.md) for production |
+| `MEDIA_DRIVER` | no | `local` | `local` for development, `cloudinary` in production |
+| `UPLOAD_DIR` | no | `uploads` | Folder for local media (git-ignored) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | production | | From the Cloudinary console |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | production | | Password reset email |
 
 ### `admin/.env.*`

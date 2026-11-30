@@ -94,6 +94,14 @@ See **[API.md](API.md)** for the full reference. It covers health, parent authen
 | `cultural_facts` + `fact_translations` | Short facts with an age range, using the editorial workflow |
 | `cultural_sources`, `fact_sources`, `profile_sources` | References and the citations that link them to content |
 
+| `media_assets` | Uploaded files (metadata only): kind, purpose, storage driver and key, URL, size, dimensions, duration, responsive `variants` |
+| `stories` + `story_translations` | Story info, the editorial workflow, featured/sample flags |
+| `story_communities`, `story_categories` | Many-to-many links |
+| `story_characters` + `character_translations` | Reusable character references (image, clothing, consistency notes, fictional or historical) |
+| `story_slides` + `slide_translations` | Pages with an explicit `position`, illustration and optional cultural fact |
+| `slide_dialogue` + `dialogue_translations` | Character lines on a slide |
+| `story_bookmarks`, `reading_progress` | Per child: favourite or bookmarked page, and last page, completions and last read time |
+
 **Multilingual pattern.**
 
 - Every translatable entity has a `<entity>_translations` table with one row per language (`en`, `am`, `om`), unique on `(parentId, language)`.
@@ -114,6 +122,17 @@ Mobile:  POST /auth/login ─▶ { accessToken (15 min), refreshToken (30 days, 
 Admin:   POST /admin/auth/login ─▶ { accessToken } + httpOnly cookie le_admin_rt (12 h, rotating)
          page reload ─▶ POST /admin/auth/refresh (cookie + X-Requested-With) ─▶ new access token
 ```
+
+### Media storage
+
+- `MEDIA_DRIVER=local` (development and tests):
+  - Files are written to `UPLOAD_DIR` and served by the API at `/media`.
+  - URLs are stored as relative paths and made absolute **per request**. The emulator then gets `http://10.0.2.2:4000/media/…`, while a browser gets `http://localhost:4000/media/…`.
+- `MEDIA_DRIVER=cloudinary` (required in production, because Render disks are temporary):
+  - Files are uploaded to Cloudinary.
+  - Audio uses Cloudinary's `video` resource type.
+- **Image processing (sharp):** rotate upright, strip metadata, convert to WebP, and create 480/960/1600 px variants. The mobile app picks the smallest variant that is sharp for the screen.
+- **Illustration rule:** only uploaded files are allowed. The system has no stock-image or external-URL feature, and a slide without an illustration blocks publishing.
 
 ## Admin dashboard (`admin/`)
 
@@ -173,6 +192,8 @@ mobile/lib/
 │   ├── auth/                    token storage, AuthInterceptor, AuthRepository, AuthController,
 │   │                            language / consent / register / login / forgot / reset screens
 │   ├── library/                 LibraryRepository, Explore, community list/detail, topics, fact cards, search
+│   ├── stories/                 StoriesRepository, story library (featured, continue reading, favourites,
+│   │                            collections, search), story details, full-screen reader
 │   ├── profiles/                ProfilesRepository, profiles + active-child controllers,
 │   │                            "Who's reading?", profile form, avatar picker
 │   └── child_home/              child dashboard (placeholder until stories arrive)

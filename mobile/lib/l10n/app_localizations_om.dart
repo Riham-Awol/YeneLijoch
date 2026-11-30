@@ -423,7 +423,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get readAgain => 'Irra deebi\'ii dubbisi';
 
   @override
-  String agesLabel(int max, int min) {
+  String agesLabel(int min, int max) {
     return 'Umurii $min–$max';
   }
 
@@ -434,7 +434,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get charactersTitle => 'Qooda fudhattoota';
 
   @override
-  String pageOf(int total, int current) {
+  String pageOf(int current, int total) {
     return 'Fuula $current kan $total';
   }
 

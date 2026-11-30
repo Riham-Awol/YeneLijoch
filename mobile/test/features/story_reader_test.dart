@@ -46,7 +46,7 @@ void main() {
 
   testWidgets('reads with buttons and swipes, shows dialogue and fact pop-ups, saves progress and finishes', (tester) async {
     final app = await openStories(tester);
-    await tap(tester, find.byKey(const ValueKey('story-flowers-for-the-new-year')).last);
+    await tap(tester, find.byKey(const ValueKey('featured-flowers-for-the-new-year')));
     await tap(tester, find.byKey(const ValueKey('read-button')));
     expect(pageLabel(tester), '1 / 5');
     expect(find.text('Page 1 text'), findsOneWidget);
@@ -90,7 +90,7 @@ void main() {
 
   testWidgets('pause blocks page turns until resumed, and leaving asks first', (tester) async {
     await openStories(tester);
-    await tap(tester, find.byKey(const ValueKey('story-flowers-for-the-new-year')).last);
+    await tap(tester, find.byKey(const ValueKey('featured-flowers-for-the-new-year')));
     await tap(tester, find.byKey(const ValueKey('read-button')));
 
     await tap(tester, find.byKey(const ValueKey('reader-pause')));
@@ -115,7 +115,7 @@ void main() {
     await openStories(tester, stories: repo);
     expect(find.text('Continue reading'), findsOneWidget);
     expect(find.text('Page 4'), findsOneWidget);
-    await tap(tester, find.byKey(const ValueKey('story-flowers-for-the-new-year')).first);
+    await tap(tester, find.byKey(const ValueKey('featured-flowers-for-the-new-year')));
     expect(find.text('Continue (page 4)'), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('read-button')));
     expect(pageLabel(tester), '4 / 5');
@@ -125,7 +125,7 @@ void main() {
   testWidgets('reader works in landscape too', (tester) async {
     tester.view.physicalSize = const Size(2400, 1080);
     await openStories(tester);
-    await tap(tester, find.byKey(const ValueKey('story-flowers-for-the-new-year')).last);
+    await tap(tester, find.byKey(const ValueKey('featured-flowers-for-the-new-year')));
     await tap(tester, find.byKey(const ValueKey('read-button')));
     expect(find.text('Page 1 text'), findsOneWidget);
     expect(tester.takeException(), isNull);

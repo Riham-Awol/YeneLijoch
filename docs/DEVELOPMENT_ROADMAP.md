@@ -15,9 +15,9 @@ The next phase does not start until then.
 |---|---|---|
 | 1 | Project foundation: monorepo, Flutter, React admin, Express + Prisma + MySQL, health check, docs, CI | ✅ Complete (CI green, incl. Android APK) |
 | 2 | Authentication, onboarding and child profiles | ✅ Complete |
-| 3 | Ethiopian cultural library: regions, locations, communities, categories, profiles, facts, references | ✅ Implemented |
-| 4 | Storytelling engine and mobile story reader | ⏳ Next |
-| 5 | Multilingual content and audio narration | — |
+| 3 | Ethiopian cultural library: regions, locations, communities, categories, profiles, facts, references | ✅ Complete |
+| 4 | Storytelling engine and mobile story reader | ✅ Implemented |
+| 5 | Multilingual content and audio narration | ⏳ Next |
 | 6 | Educational activities and games | — |
 | 7 | *(proposed)* Offline mode: SQLite cache, downloads, sync | — |
 | 8 | *(proposed)* AI-assisted writing and illustration, with mandatory human review | — |
@@ -114,7 +114,41 @@ The next phase does not start until then.
   - Layouts are safe for large text.
 - **Docs:** [CONTENT_GUIDELINES.md](CONTENT_GUIDELINES.md), API reference and updated data model.
 
+## Phase 4 — Storytelling engine and mobile story reader ✅
+
+**Delivered**
+
+- **Media pipeline:**
+  - File types are checked by their actual bytes.
+  - Images become WebP with 480/960/1600 px variants; audio duration is read.
+  - Local and Cloudinary storage drivers, with request-relative URLs for local media.
+- **Story models and migration:**
+  - stories, translations, communities and categories;
+  - characters (reference image, clothing, consistency notes, fictional or historical);
+  - slides with explicit positions, illustrations, attached facts and dialogue;
+  - bookmarks and reading progress per child.
+- **Story editor API:**
+  - basic information, characters;
+  - add, insert, reorder and delete slides with stable IDs;
+  - illustration replacement that keeps the slide text;
+  - a completeness checklist, and the review/publish workflow;
+  - automatic unique slugs.
+- **Child API:**
+  - published stories, library home with collections, search, and the reader payload in one language;
+  - reading progress (resume and completion) and bookmarks, all ownership-checked.
+- **Admin:** the 4-step story editor described above, with uploads, drag-and-drop or button reordering, a phone-frame live preview, a full-story preview, and checklist plus workflow.
+- **Mobile:**
+  - story library (featured carousel, continue reading, favourites, newest, collections, search) and story details (ages, communities, learning objectives, characters, favourite toggle);
+  - full-screen reader: swipe and buttons, 3D page-turn animation, progress bar, dialogue bubbles, cultural fact pop-ups, pause/resume, bookmark, exit confirmation, saved position, resume and a "The End" page;
+  - works in portrait and landscape, and precaches the next pages.
+- **Seed:** 2 labelled sample stories (6 and 5 slides), illustrated with the original artwork from the earlier YeneLijoch prototype.
+- **Acceptance:**
+  - an admin created and published a 10-slide illustrated story through the dashboard (browser test);
+  - the reader, bookmarks and resume are covered by widget tests and live-API contract tests.
+
 ## Open items (tracked across phases)
+
+- **Illustration style:** the seeded artwork is flat vector art from the prototype, not the target 3D storybook style. Commissioned 3D illustrations should replace it through the editor's "Replace image". Characters and text stay unchanged.
 
 - **Seeded cultural content is unreviewed.** All 5 community profiles are placeholders. The 8 sample facts and their references must be verified by Cultural and Language Reviewers before release. Production seeding never publishes them.
 
