@@ -27,7 +27,14 @@ describe('environment validation', () => {
 
   it('requires SMTP in production', () => {
     expect(() => loadEnv({ ...base, NODE_ENV: 'production' })).toThrow(/SMTP_HOST/);
-    expect(loadEnv({ ...base, NODE_ENV: 'production', SMTP_HOST: 'smtp.example.com' }).NODE_ENV).toBe('production');
+    const cloud = { MEDIA_DRIVER: 'cloudinary', CLOUDINARY_CLOUD_NAME: 'c', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' };
+    expect(loadEnv({ ...base, ...cloud, NODE_ENV: 'production', SMTP_HOST: 'smtp.example.com' }).NODE_ENV).toBe('production');
+  });
+
+  it('requires Cloudinary for media in production, with all credentials', () => {
+    expect(() => loadEnv({ ...base, NODE_ENV: 'production', SMTP_HOST: 'smtp.example.com' })).toThrow(/MEDIA_DRIVER/);
+    expect(() => loadEnv({ ...base, MEDIA_DRIVER: 'cloudinary' })).toThrow(/CLOUDINARY/);
+    expect(loadEnv(base).MEDIA_DRIVER).toBe('local');
   });
 
   it('the test run itself loaded .env.test', () => {

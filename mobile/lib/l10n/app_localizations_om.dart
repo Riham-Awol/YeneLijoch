@@ -392,4 +392,120 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get back => 'Duubatti';
+
+  @override
+  String get storiesTitle => 'Seenaawwan';
+
+  @override
+  String get storiesSubtitle => 'Seenaawwan fakkii aadaa Itoophiyaa';
+
+  @override
+  String get featuredStories => 'Filatamoo';
+
+  @override
+  String get continueReading => 'Dubbisuu itti fufi';
+
+  @override
+  String get favoritesTitle => 'Kan ani jaalladhu';
+
+  @override
+  String get newestStories => 'Seenaawwan haaraa';
+
+  @override
+  String get readStory => 'Dubbisi';
+
+  @override
+  String continueFromPage(int page) {
+    return 'Itti fufi (fuula $page)';
+  }
+
+  @override
+  String get readAgain => 'Irra deebi\'ii dubbisi';
+
+  @override
+  String agesLabel(int max, int min) {
+    return 'Umurii $min–$max';
+  }
+
+  @override
+  String get whatYoullLearn => 'Waan barattu';
+
+  @override
+  String get charactersTitle => 'Qooda fudhattoota';
+
+  @override
+  String pageOf(int total, int current) {
+    return 'Fuula $current kan $total';
+  }
+
+  @override
+  String pagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fuulota $count',
+      one: 'Fuula 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pausedTitle => 'Dhaabbateera';
+
+  @override
+  String get resumeReading => 'Dubbisuu itti fufi';
+
+  @override
+  String get exitStoryTitle => 'Seenaa kana dhiistaa?';
+
+  @override
+  String get exitStoryBody => 'Fuula irra jirtu ni yaadanna.';
+
+  @override
+  String get exitStory => 'Ba\'i';
+
+  @override
+  String get bookmarkPage => 'Fuula kana mallatteessi';
+
+  @override
+  String get removeBookmark => 'Mallattoo haqi';
+
+  @override
+  String get theEnd => 'Xumura';
+
+  @override
+  String get wellDoneReading => 'Baay\'ee gaarii! Seenaa xumurteetta.';
+
+  @override
+  String get backToStories => 'Gara seenaawwaniitti deebi\'i';
+
+  @override
+  String get previousPage => 'Fuula duraa';
+
+  @override
+  String get nextPage => 'Fuula itti aanu';
+
+  @override
+  String get pauseLabel => 'Dhaabi';
+
+  @override
+  String get closeLabel => 'Cufi';
+
+  @override
+  String get addFavorite => 'Kan ani jaalladhutti dabali';
+
+  @override
+  String get removeFavorite => 'Kan ani jaalladhu irraa haqi';
+
+  @override
+  String get searchStoriesHint => 'Seenaawwan barbaadi';
+
+  @override
+  String get noStoriesYet =>
+      'Ammaaf seenaan asii hin jiru. Dabalataan dhiyootti dhufa!';
+
+  @override
+  String storyByPage(int page) {
+    return 'Fuula $page';
+  }
 }

@@ -45,12 +45,30 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default('Little Ethiopia <no-reply@littleethiopia.app>'),
+
+  // ── Media storage (Phase 4) ──
+  MEDIA_DRIVER: z.enum(['local', 'cloudinary']).default('local'),
+  UPLOAD_DIR: z.string().default('uploads'),
+  /** Public base URL of this API (used for local media URLs), e.g. http://10.0.2.2:4000 for the Android emulator. */
+  PUBLIC_BASE_URL: z.string().url().default('http://localhost:4000'),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  CLOUDINARY_FOLDER: z.string().default('little-ethiopia'),
+  MAX_IMAGE_MB: z.coerce.number().min(1).max(50).default(15),
+  MAX_AUDIO_MB: z.coerce.number().min(1).max(100).default(30),
 }).superRefine((v, ctx) => {
   if (v.JWT_ACCESS_SECRET === v.JWT_ADMIN_ACCESS_SECRET) {
     ctx.addIssue({ code: 'custom', path: ['JWT_ADMIN_ACCESS_SECRET'], message: 'must be different from JWT_ACCESS_SECRET' });
   }
   if (v.NODE_ENV === 'production' && !v.SMTP_HOST) {
     ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'is required in production so password reset emails can be sent' });
+  }
+  if (v.MEDIA_DRIVER === 'cloudinary' && !(v.CLOUDINARY_CLOUD_NAME && v.CLOUDINARY_API_KEY && v.CLOUDINARY_API_SECRET)) {
+    ctx.addIssue({ code: 'custom', path: ['CLOUDINARY_CLOUD_NAME'], message: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required when MEDIA_DRIVER=cloudinary' });
+  }
+  if (v.NODE_ENV === 'production' && v.MEDIA_DRIVER === 'local') {
+    ctx.addIssue({ code: 'custom', path: ['MEDIA_DRIVER'], message: 'must be cloudinary in production (Render disks are temporary)' });
   }
   if (v.ADMIN_COOKIE_SAMESITE === 'none' && v.ADMIN_COOKIE_SECURE === false) {
     ctx.addIssue({ code: 'custom', path: ['ADMIN_COOKIE_SECURE'], message: 'must be true when ADMIN_COOKIE_SAMESITE=none' });

@@ -783,6 +783,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @storiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get storiesTitle;
+
+  /// No description provided for @storiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture stories about Ethiopia\'s cultures'**
+  String get storiesSubtitle;
+
+  /// No description provided for @featuredStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get featuredStories;
+
+  /// No description provided for @continueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get continueReading;
+
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My favourites'**
+  String get favoritesTitle;
+
+  /// No description provided for @newestStories.
+  ///
+  /// In en, this message translates to:
+  /// **'New stories'**
+  String get newestStories;
+
+  /// No description provided for @readStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get readStory;
+
+  /// No description provided for @continueFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue (page {page})'**
+  String continueFromPage(int page);
+
+  /// No description provided for @readAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get readAgain;
+
+  /// No description provided for @agesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ages {min}–{max}'**
+  String agesLabel(int max, int min);
+
+  /// No description provided for @whatYoullLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'ll learn'**
+  String get whatYoullLearn;
+
+  /// No description provided for @charactersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters'**
+  String get charactersTitle;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String pageOf(int total, int current);
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String pagesCount(int count);
+
+  /// No description provided for @pausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get pausedTitle;
+
+  /// No description provided for @resumeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading'**
+  String get resumeReading;
+
+  /// No description provided for @exitStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the story?'**
+  String get exitStoryTitle;
+
+  /// No description provided for @exitStoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll remember the page you are on.'**
+  String get exitStoryBody;
+
+  /// No description provided for @exitStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get exitStory;
+
+  /// No description provided for @bookmarkPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get bookmarkPage;
+
+  /// No description provided for @removeBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get removeBookmark;
+
+  /// No description provided for @theEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'The End'**
+  String get theEnd;
+
+  /// No description provided for @wellDoneReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done! You finished the story.'**
+  String get wellDoneReading;
+
+  /// No description provided for @backToStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to stories'**
+  String get backToStories;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @pauseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseLabel;
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my favourites'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my favourites'**
+  String get removeFavorite;
+
+  /// No description provided for @searchStoriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stories'**
+  String get searchStoriesHint;
+
+  /// No description provided for @noStoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No stories here yet. More are coming soon!'**
+  String get noStoriesYet;
+
+  /// No description provided for @storyByPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String storyByPage(int page);
 }
 
 class _AppLocalizationsDelegate

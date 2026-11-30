@@ -387,4 +387,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get back => 'Back';
+
+  @override
+  String get storiesTitle => 'Stories';
+
+  @override
+  String get storiesSubtitle => 'Picture stories about Ethiopia\'s cultures';
+
+  @override
+  String get featuredStories => 'Featured';
+
+  @override
+  String get continueReading => 'Continue reading';
+
+  @override
+  String get favoritesTitle => 'My favourites';
+
+  @override
+  String get newestStories => 'New stories';
+
+  @override
+  String get readStory => 'Read';
+
+  @override
+  String continueFromPage(int page) {
+    return 'Continue (page $page)';
+  }
+
+  @override
+  String get readAgain => 'Read again';
+
+  @override
+  String agesLabel(int max, int min) {
+    return 'Ages $min–$max';
+  }
+
+  @override
+  String get whatYoullLearn => 'What you\'ll learn';
+
+  @override
+  String get charactersTitle => 'Characters';
+
+  @override
+  String pageOf(int total, int current) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String pagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pausedTitle => 'Paused';
+
+  @override
+  String get resumeReading => 'Keep reading';
+
+  @override
+  String get exitStoryTitle => 'Leave the story?';
+
+  @override
+  String get exitStoryBody => 'We\'ll remember the page you are on.';
+
+  @override
+  String get exitStory => 'Leave';
+
+  @override
+  String get bookmarkPage => 'Bookmark this page';
+
+  @override
+  String get removeBookmark => 'Remove bookmark';
+
+  @override
+  String get theEnd => 'The End';
+
+  @override
+  String get wellDoneReading => 'Well done! You finished the story.';
+
+  @override
+  String get backToStories => 'Back to stories';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get pauseLabel => 'Pause';
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get addFavorite => 'Add to my favourites';
+
+  @override
+  String get removeFavorite => 'Remove from my favourites';
+
+  @override
+  String get searchStoriesHint => 'Search stories';
+
+  @override
+  String get noStoriesYet => 'No stories here yet. More are coming soon!';
+
+  @override
+  String storyByPage(int page) {
+    return 'Page $page';
+  }
 }

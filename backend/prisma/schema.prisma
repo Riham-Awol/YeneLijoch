@@ -80,8 +80,10 @@ model ChildProfile {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  parent         Parent    @relation(fields: [parentId], references: [id], onDelete: Cascade)
-  activeSessions Session[]
+  parent          Parent            @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  activeSessions  Session[]
+  bookmarks       StoryBookmark[]
+  readingProgress ReadingProgress[]
 
   @@index([parentId])
   @@map("child_profiles")
@@ -255,6 +257,7 @@ model CulturalCommunity {
   categories   CommunityCategory[]
   profile      CommunityProfile?
   facts        CulturalFact[]
+  stories      StoryCommunity[]
 
   @@map("cultural_communities")
 }
@@ -306,6 +309,7 @@ model CulturalCategory {
   translations   CategoryTranslation[]
   communityLinks CommunityCategory[]
   facts          CulturalFact[]
+  stories        StoryCategory[]
 
   @@map("cultural_categories")
 }
@@ -401,6 +405,7 @@ model CulturalFact {
   category     CulturalCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   translations FactTranslation[]
   sources      FactSource[]
+  slides       StorySlide[]
 
   @@index([status])
   @@index([communityId])
@@ -464,4 +469,256 @@ model ProfileSource {
 
   @@id([profileId, sourceId])
   @@map("profile_sources")
+}
+
+// ──────────────────────── Phase 4: storytelling engine ────────────────────────
+
+enum MediaKind {
+  IMAGE
+  AUDIO
+}
+
+enum MediaPurpose {
+  STORY_COVER
+  SLIDE_ILLUSTRATION
+  CHARACTER_REFERENCE
+  NARRATION
+  VOCABULARY
+  ACTIVITY
+  GENERAL
+}
+
+enum StoryKind {
+  FICTION /// invented characters and events
+  FOLKTALE /// traditional story, retold
+  NONFICTION
+}
+
+/// An uploaded file in object storage. MySQL only keeps metadata and URLs.
+model MediaAsset {
+  id           String       @id @default(uuid()) @db.Char(36)
+  kind         MediaKind
+  purpose      MediaPurpose @default(GENERAL)
+  driver       String       @db.VarChar(20) /// local | cloudinary
+  storageKey   String       @db.VarChar(300)
+  url          String       @db.VarChar(600) /// original (images: normalised WebP)
+  mimeType     String       @db.VarChar(80)
+  bytes        Int
+  width        Int?
+  height       Int?
+  durationMs   Int?
+  variants     Json? /// { "480": {url,width,height,bytes}, "960": …, "1600": … }
+  originalName String?      @db.VarChar(255)
+  uploadedById String?      @db.Char(36)
+  archivedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  storyCovers         Story[]          @relation("StoryCover")
+  characterReferences StoryCharacter[] @relation("CharacterReference")
+  slideIllustrations  StorySlide[]     @relation("SlideIllustration")
+
+  @@index([purpose])
+  @@map("media_assets")
+}
+
+model Story {
+  id               String        @id @default(uuid()) @db.Char(36)
+  slug             String        @unique @db.VarChar(100)
+  kind             StoryKind     @default(FICTION)
+  originalLanguage Language      @default(en)
+  coverAssetId     String?       @db.Char(36)
+  minAge           Int           @default(3) @db.TinyInt
+  maxAge           Int           @default(10) @db.TinyInt
+  isFeatured       Boolean       @default(false)
+  isSample         Boolean       @default(false)
+  status           ContentStatus @default(DRAFT)
+  submittedById    String?       @db.Char(36)
+  submittedAt      DateTime?
+  reviewedById     String?       @db.Char(36)
+  reviewedAt       DateTime?
+  reviewNotes      String?       @db.Text
+  publishedById    String?       @db.Char(36)
+  publishedAt      DateTime?
+  createdById      String?       @db.Char(36)
+  updatedById      String?       @db.Char(36)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  cover        MediaAsset?        @relation("StoryCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  translations StoryTranslation[]
+  characters   StoryCharacter[]
+  slides       StorySlide[]
+  communities  StoryCommunity[]
+  categories   StoryCategory[]
+  bookmarks    StoryBookmark[]
+  progress     ReadingProgress[]
+
+  @@index([status])
+  @@map("stories")
+}
+
+model StoryTranslation {
+  id                 String   @id @default(uuid()) @db.Char(36)
+  storyId            String   @db.Char(36)
+  language           Language
+  title              String   @db.VarChar(160)
+  description        String?  @db.Text
+  learningObjectives String?  @db.Text /// one objective per line
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, language])
+  @@map("story_translations")
+}
+
+model StoryCommunity {
+  storyId     String @db.Char(36)
+  communityId String @db.Char(36)
+
+  story     Story             @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  community CulturalCommunity @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, communityId])
+  @@index([communityId])
+  @@map("story_communities")
+}
+
+model StoryCategory {
+  storyId    String @db.Char(36)
+  categoryId String @db.Char(36)
+
+  story    Story            @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  category CulturalCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, categoryId])
+  @@index([categoryId])
+  @@map("story_categories")
+}
+
+/// A reusable character reference so illustrations stay consistent across slides.
+model StoryCharacter {
+  id               String   @id @default(uuid()) @db.Char(36)
+  storyId          String   @db.Char(36)
+  sortOrder        Int      @default(0)
+  isFictional      Boolean  @default(true) /// false = a historical person (facts must be referenced)
+  referenceAssetId String?  @db.Char(36)
+  visualNotes      String?  @db.Text /// for illustrators: proportions, colours, what never changes
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  story        Story                  @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  reference    MediaAsset?            @relation("CharacterReference", fields: [referenceAssetId], references: [id], onDelete: SetNull)
+  translations CharacterTranslation[]
+  dialogue     SlideDialogue[]
+
+  @@index([storyId])
+  @@map("story_characters")
+}
+
+model CharacterTranslation {
+  id                  String   @id @default(uuid()) @db.Char(36)
+  characterId         String   @db.Char(36)
+  language            Language
+  name                String   @db.VarChar(80)
+  description         String?  @db.Text
+  clothingDescription String?  @db.Text
+
+  character StoryCharacter @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, language])
+  @@map("character_translations")
+}
+
+/// One page of a story. `position` is the explicit display order (1-based, unique per story).
+model StorySlide {
+  id                  String   @id @default(uuid()) @db.Char(36)
+  storyId             String   @db.Char(36)
+  position            Int
+  illustrationAssetId String?  @db.Char(36)
+  factId              String?  @db.Char(36) /// cultural fact shown as a pop-up
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  story        Story              @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  illustration MediaAsset?        @relation("SlideIllustration", fields: [illustrationAssetId], references: [id], onDelete: SetNull)
+  fact         CulturalFact?      @relation(fields: [factId], references: [id], onDelete: SetNull)
+  translations SlideTranslation[]
+  dialogue     SlideDialogue[]
+
+  @@unique([storyId, position])
+  @@map("story_slides")
+}
+
+model SlideTranslation {
+  id       String   @id @default(uuid()) @db.Char(36)
+  slideId  String   @db.Char(36)
+  language Language
+  text     String   @db.Text
+
+  slide StorySlide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+
+  @@unique([slideId, language])
+  @@map("slide_translations")
+}
+
+/// A line spoken by a character on a slide.
+model SlideDialogue {
+  id          String @id @default(uuid()) @db.Char(36)
+  slideId     String @db.Char(36)
+  characterId String @db.Char(36)
+  position    Int    @default(0)
+
+  slide        StorySlide            @relation(fields: [slideId], references: [id], onDelete: Cascade)
+  character    StoryCharacter        @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  translations DialogueTranslation[]
+
+  @@index([slideId])
+  @@map("slide_dialogue")
+}
+
+model DialogueTranslation {
+  id         String   @id @default(uuid()) @db.Char(36)
+  dialogueId String   @db.Char(36)
+  language   Language
+  line       String   @db.VarChar(500)
+
+  dialogue SlideDialogue @relation(fields: [dialogueId], references: [id], onDelete: Cascade)
+
+  @@unique([dialogueId, language])
+  @@map("dialogue_translations")
+}
+
+/// A child's saved story ("favourite"), optionally on a specific slide.
+model StoryBookmark {
+  id        String   @id @default(uuid()) @db.Char(36)
+  childId   String   @db.Char(36)
+  storyId   String   @db.Char(36)
+  slideId   String?  @db.Char(36)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  story Story        @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, storyId])
+  @@map("story_bookmarks")
+}
+
+/// Where a child is in a story, saved on every page turn.
+model ReadingProgress {
+  id             String    @id @default(uuid()) @db.Char(36)
+  childId        String    @db.Char(36)
+  storyId        String    @db.Char(36)
+  slideId        String?   @db.Char(36)
+  slidePosition  Int       @default(1)
+  completedAt    DateTime?
+  timesCompleted Int       @default(0)
+  lastReadAt     DateTime  @default(now())
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  story Story        @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, storyId])
+  @@index([childId, lastReadAt])
+  @@map("reading_progress")
 }

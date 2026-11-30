@@ -376,4 +376,119 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get back => 'ተመለስ';
+
+  @override
+  String get storiesTitle => 'ታሪኮች';
+
+  @override
+  String get storiesSubtitle => 'ስለ ኢትዮጵያ ባህሎች የሥዕል ታሪኮች';
+
+  @override
+  String get featuredStories => 'ተመራጭ';
+
+  @override
+  String get continueReading => 'ማንበብ ቀጥል';
+
+  @override
+  String get favoritesTitle => 'የምወዳቸው';
+
+  @override
+  String get newestStories => 'አዳዲስ ታሪኮች';
+
+  @override
+  String get readStory => 'አንብብ';
+
+  @override
+  String continueFromPage(int page) {
+    return 'ቀጥል (ገጽ $page)';
+  }
+
+  @override
+  String get readAgain => 'እንደገና አንብብ';
+
+  @override
+  String agesLabel(int max, int min) {
+    return 'ዕድሜ $min–$max';
+  }
+
+  @override
+  String get whatYoullLearn => 'የምትማረው';
+
+  @override
+  String get charactersTitle => 'ገጸ ባሕርያት';
+
+  @override
+  String pageOf(int total, int current) {
+    return 'ገጽ $current ከ$total';
+  }
+
+  @override
+  String pagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ገጾች',
+      one: '1 ገጽ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pausedTitle => 'ቆሟል';
+
+  @override
+  String get resumeReading => 'ማንበብ ቀጥል';
+
+  @override
+  String get exitStoryTitle => 'ታሪኩን ትተዋለህ?';
+
+  @override
+  String get exitStoryBody => 'ያለህበትን ገጽ እናስታውሳለን።';
+
+  @override
+  String get exitStory => 'ውጣ';
+
+  @override
+  String get bookmarkPage => 'ይህን ገጽ ምልክት አድርግ';
+
+  @override
+  String get removeBookmark => 'ምልክቱን አስወግድ';
+
+  @override
+  String get theEnd => 'መጨረሻ';
+
+  @override
+  String get wellDoneReading => 'ጎበዝ! ታሪኩን ጨረስክ።';
+
+  @override
+  String get backToStories => 'ወደ ታሪኮች ተመለስ';
+
+  @override
+  String get previousPage => 'ቀዳሚ ገጽ';
+
+  @override
+  String get nextPage => 'ቀጣይ ገጽ';
+
+  @override
+  String get pauseLabel => 'አቁም';
+
+  @override
+  String get closeLabel => 'ዝጋ';
+
+  @override
+  String get addFavorite => 'ወደምወዳቸው ጨምር';
+
+  @override
+  String get removeFavorite => 'ከምወዳቸው አስወግድ';
+
+  @override
+  String get searchStoriesHint => 'ታሪኮችን ፈልግ';
+
+  @override
+  String get noStoriesYet => 'እዚህ ገና ታሪክ የለም። ተጨማሪ በቅርቡ ይመጣል!';
+
+  @override
+  String storyByPage(int page) {
+    return 'ገጽ $page';
+  }
 }

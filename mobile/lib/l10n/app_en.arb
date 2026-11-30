@@ -162,5 +162,79 @@
   },
   "viewAll": "See all",
   "searchTitle": "Search",
-  "back": "Back"
+  "back": "Back",
+  "storiesTitle": "Stories",
+  "storiesSubtitle": "Picture stories about Ethiopia's cultures",
+  "featuredStories": "Featured",
+  "continueReading": "Continue reading",
+  "favoritesTitle": "My favourites",
+  "newestStories": "New stories",
+  "readStory": "Read",
+  "continueFromPage": "Continue (page {page})",
+  "@continueFromPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "readAgain": "Read again",
+  "agesLabel": "Ages {min}–{max}",
+  "@agesLabel": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "whatYoullLearn": "What you'll learn",
+  "charactersTitle": "Characters",
+  "pageOf": "Page {current} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pausedTitle": "Paused",
+  "resumeReading": "Keep reading",
+  "exitStoryTitle": "Leave the story?",
+  "exitStoryBody": "We'll remember the page you are on.",
+  "exitStory": "Leave",
+  "bookmarkPage": "Bookmark this page",
+  "removeBookmark": "Remove bookmark",
+  "theEnd": "The End",
+  "wellDoneReading": "Well done! You finished the story.",
+  "backToStories": "Back to stories",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pauseLabel": "Pause",
+  "closeLabel": "Close",
+  "addFavorite": "Add to my favourites",
+  "removeFavorite": "Remove from my favourites",
+  "searchStoriesHint": "Search stories",
+  "noStoriesYet": "No stories here yet. More are coming soon!",
+  "storyByPage": "Page {page}",
+  "@storyByPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  }
 }

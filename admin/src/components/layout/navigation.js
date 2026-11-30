@@ -1,9 +1,11 @@
-import { BookMarked, Globe2, LayoutDashboard, Lightbulb, MapPin, Shapes, UserRoundSearch, Users, UsersRound } from 'lucide-react';
+import { BookMarked, BookOpenText, Globe2, LayoutDashboard, Lightbulb, MapPin, Shapes, UserRoundSearch, Users, UsersRound } from 'lucide-react';
 import { PERMISSIONS } from '../../auth/permissions.js';
 
 /* Only routes that actually exist are listed, and only to staff who have the permission. */
 export const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, permission: PERMISSIONS.DASHBOARD_VIEW },
+  { section: 'Stories' },
+  { to: '/stories', label: 'Stories', icon: BookOpenText, permission: PERMISSIONS.STORIES_READ },
   { section: 'Cultural library' },
   { to: '/library/communities', label: 'Communities', icon: UsersRound, permission: PERMISSIONS.CONTENT_READ },
   { to: '/library/profiles', label: 'Community profiles', icon: UserRoundSearch, permission: PERMISSIONS.CONTENT_READ },

@@ -8,6 +8,8 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { createV1Router } from './routes/v1.js';
 import { createRateLimiters } from './middleware/rateLimit.js';
+import { uploadRoot } from './modules/media/storage.js';
+import { requestContext } from './lib/requestContext.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 /** @param {{ rateLimits?: object }} [options] rate limit overrides (used by tests) */
@@ -27,7 +29,7 @@ export function createApp(options = {}) {
       customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info'),
     }),
   );
-  app.use(helmet());
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(
     cors({
       origin(origin, cb) {
@@ -38,8 +40,14 @@ export function createApp(options = {}) {
       credentials: true,
     }),
   );
+  app.use(requestContext);
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+
+  // Local media (development). In production media is served by Cloudinary.
+  if (env.MEDIA_DRIVER === 'local') {
+    app.use('/media', express.static(uploadRoot(), { immutable: true, maxAge: '30d', fallthrough: false, index: false, dotfiles: 'deny' }));
+  }
 
   app.get('/', (_req, res) => res.json({ service: 'little-ethiopia-api', docs: '/api/v1/health' }));
   app.use('/api/v1', createV1Router({ limiters: createRateLimiters(options.rateLimits) }));
