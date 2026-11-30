@@ -6,15 +6,17 @@ import { Card } from '../components/ui/Card.jsx';
 import { ContentStatusBadge } from '../components/data/ContentStatusBadge.jsx';
 import { TextAreaField } from '../components/forms/MoreFields.jsx';
 
+const WRITE = { story: P.STORIES_WRITE, education: P.EDUCATION_MANAGE };
+
 /* Mirrors backend/src/lib/workflow.js. The API enforces every rule; this only shows sensible buttons. */
 const ACTIONS = [
-  { action: 'submit', label: 'Submit for review', from: ['DRAFT'], perm: (k) => (k === 'story' ? P.STORIES_WRITE : P.CONTENT_WRITE), variant: 'primary' },
+  { action: 'submit', label: 'Submit for review', from: ['DRAFT'], perm: (k) => WRITE[k] ?? P.CONTENT_WRITE, variant: 'primary' },
   { action: 'approve', label: 'Approve', from: ['IN_REVIEW'], perm: () => P.REVIEW_CULTURAL, variant: 'primary' },
   { action: 'reject', label: 'Send back with notes', from: ['IN_REVIEW', 'APPROVED'], perm: () => P.REVIEW_CULTURAL, variant: 'secondary', needsNotes: true },
   { action: 'publish', label: 'Publish', from: ['APPROVED'], perm: (k) => (k === 'story' ? P.STORIES_PUBLISH : P.CONTENT_PUBLISH), variant: 'primary' },
   { action: 'unpublish', label: 'Unpublish', from: ['PUBLISHED'], perm: (k) => (k === 'story' ? P.STORIES_PUBLISH : P.CONTENT_PUBLISH), variant: 'secondary' },
   { action: 'archive', label: 'Archive', from: ['DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHED'], perm: (k) => (k === 'story' ? P.STORIES_PUBLISH : P.CONTENT_PUBLISH), variant: 'danger' },
-  { action: 'restore', label: 'Restore to draft', from: ['ARCHIVED'], perm: (k) => (k === 'story' ? P.STORIES_WRITE : P.CONTENT_WRITE), variant: 'secondary' },
+  { action: 'restore', label: 'Restore to draft', from: ['ARCHIVED'], perm: (k) => WRITE[k] ?? P.CONTENT_WRITE, variant: 'secondary' },
 ];
 
 const HELP = {

@@ -4,8 +4,8 @@ import { uploadMedia } from '../../services/mediaService.js';
 import { toApiError } from '../../services/apiClient.js';
 import { Button } from '../ui/Button.jsx';
 
-/** Upload / replace / remove a narration track, with an in-page player to preview it. */
-export function AudioUpload({ label, asset, onUploaded, onRemove, disabled }) {
+/** Upload / replace / remove an audio track (narration, pronunciation, sounds), with an in-page player to preview it. */
+export function AudioUpload({ label, asset, onUploaded, onRemove, disabled, purpose = 'NARRATION' }) {
   const input = useRef();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -15,7 +15,7 @@ export function AudioUpload({ label, asset, onUploaded, onRemove, disabled }) {
     setBusy(true);
     setError(null);
     try {
-      await onUploaded(await uploadMedia(file, 'NARRATION'));
+      await onUploaded(await uploadMedia(file, purpose));
     } catch (e) {
       setError(toApiError(e).message);
     } finally {
@@ -28,7 +28,7 @@ export function AudioUpload({ label, asset, onUploaded, onRemove, disabled }) {
       {asset ? (
         <audio controls preload="none" src={asset.url} aria-label={`${label} preview`} className="h-9 max-w-full" />
       ) : (
-        <span className="text-xs font-bold text-ink-muted">No narration</span>
+        <span className="text-xs font-bold text-ink-muted">No audio</span>
       )}
       {asset?.durationMs && <span className="text-xs text-ink-muted">{(asset.durationMs / 1000).toFixed(1)} s</span>}
       <input ref={input} type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm,.mp3,.m4a,.ogg,.wav,.webm" className="hidden" aria-label={`${label} file`} onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ''; }} />

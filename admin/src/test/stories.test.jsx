@@ -8,7 +8,7 @@ import * as media from '../services/mediaService.js';
 
 vi.mock('../services/healthService.js', () => ({ getHealth: vi.fn().mockResolvedValue({ status: 'ok', checks: { database: { status: 'up', latencyMs: 1 } } }) }));
 vi.mock('../services/authService.js', () => ({ login: vi.fn(), restoreSession: vi.fn(), logout: vi.fn() }));
-vi.mock('../services/libraryService.js', () => ({ libraryService: { list: vi.fn().mockResolvedValue({ items: [{ id: 'cat1', translations: { en: { name: 'Festivals' } } }], page: 1, totalPages: 1, total: 1 }) } }));
+vi.mock('../services/libraryService.js', () => ({ educationService: {}, libraryService: { list: vi.fn().mockResolvedValue({ items: [{ id: 'cat1', translations: { en: { name: 'Festivals' } } }], page: 1, totalPages: 1, total: 1 }) } }));
 vi.mock('../services/mediaService.js', () => ({ uploadMedia: vi.fn() }));
 vi.mock('../services/storiesService.js', () => ({
   storiesService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), addCharacter: vi.fn(), updateCharacter: vi.fn(), deleteCharacter: vi.fn(), addSlide: vi.fn(), updateSlide: vi.fn(), deleteSlide: vi.fn(), reorder: vi.fn(), action: vi.fn(), languageAction: vi.fn(), setNarration: vi.fn(), removeNarration: vi.fn(), languageReviewers: vi.fn().mockResolvedValue([]) },

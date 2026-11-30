@@ -9,8 +9,8 @@ import { TextAreaField } from '../components/forms/MoreFields.jsx';
 
 const STYLE = { DRAFT: 'bg-stone-100 text-ink-muted', IN_REVIEW: 'bg-sky-50 text-sky-800', APPROVED: 'bg-brand-50 text-brand-700', REJECTED: 'bg-red-50 text-berbere-600' };
 
-/** Per-language review of a cultural fact. Children only see approved language versions. */
-export function LanguageReviewPanel({ resource, item, onChanged }) {
+/** Per-language review (cultural facts, vocabulary). Children only see approved language versions. */
+export function LanguageReviewPanel({ service = libraryService, resource, item, onChanged }) {
   const { can } = useAuth();
   const [notes, setNotes] = useState('');
   const [error, setError] = useState(null);
@@ -19,7 +19,7 @@ export function LanguageReviewPanel({ resource, item, onChanged }) {
     setBusy(true);
     setError(null);
     try {
-      onChanged(await libraryService.languageDecision(resource, item.id, lang, decision, notes || undefined));
+      onChanged(await service.languageDecision(resource, item.id, lang, decision, notes || undefined));
       setNotes('');
     } catch (e) {
       setError(toApiError(e).message);

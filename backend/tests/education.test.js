@@ -290,3 +290,32 @@ describe('vocabulary', () => {
     expect((await api().post(`/api/v1/children/${kid.id}/vocabulary/${w.id}/explored`).set(parent.auth)).body).toEqual({ wordsExplored: 5, newRewards: [] });
   });
 });
+
+describe('sample activities seed', () => {
+  it('seeds complete, published activities that children can open', async () => {
+    const { seedLibrary } = await import('../prisma/seed-data/seedLibrary.js');
+    const { seedStories } = await import('../prisma/seed-data/seedStories.js');
+    const { seedActivities } = await import('../prisma/seed-data/seedActivities.js');
+    const { quizProblems, gameProblems } = await import('../src/modules/education/education.shared.js');
+    await seedLibrary(prisma, { withSamples: true });
+    await seedStories(prisma, { withSamples: true });
+    expect(await seedActivities(prisma, { withSamples: true })).toEqual({ words: 10, quizzes: 2, games: 6 });
+    expect(await seedActivities(prisma, { withSamples: true })).toEqual({ words: 0, quizzes: 0, games: 0 });
+
+    const quizzes = await prisma.quiz.findMany({ include: { translations: true, questions: { include: { translations: true, options: { include: { translations: true } } } } } });
+    for (const q of quizzes) expect(quizProblems(q), q.slug).toEqual([]);
+    const games = await prisma.game.findMany({ include: { translations: true, items: { include: { translations: true } } } });
+    for (const g of games) expect(gameProblems(g), g.slug).toEqual([]);
+
+    // matching and sorting games start at age 4
+    const kid = await child(3);
+    const acts = (await api().get(`/api/v1/children/${kid.id}/activities`).set(parent.auth)).body;
+    expect(acts.quizzes).toHaveLength(2);
+    expect(acts.vocabularyCount).toBe(10);
+    expect(acts.games.map((g) => g.type).sort()).toEqual(['COLORING', 'MEMORY_CARDS', 'STORY_PUZZLE', 'STORY_PUZZLE']);
+    const puzzle = acts.games.find((g) => g.type === 'STORY_PUZZLE');
+    const game = (await api().get(`/api/v1/children/${kid.id}/games/${puzzle.id}`).set(parent.auth)).body.game;
+    expect(game.settings).toMatchObject({ count: 3, unit: 'pictures' });
+    expect(game.items.length).toBeGreaterThanOrEqual(5);
+  });
+});

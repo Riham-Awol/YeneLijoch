@@ -15,7 +15,7 @@ import { CheckboxField } from '../components/forms/MoreFields.jsx';
  * Generic list page with search, filters, pagination and "show archived".
  * State lives in the URL (?q=&page=&…) so lists are shareable and survive reloads.
  */
-export function ResourceListPage({ resource, title, description, columns, filters = [], writePermission, basePath, archivedToggle = true, rowLabel, fetcher }) {
+export function ResourceListPage({ service = libraryService, resource, title, description, columns, filters = [], writePermission, basePath, archivedToggle = true, rowLabel, fetcher }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { can } = useAuth();
@@ -25,7 +25,7 @@ export function ResourceListPage({ resource, title, description, columns, filter
     if (!('page' in patch)) next.page = '1';
     setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v !== undefined && v !== 'false')));
   };
-  const list = useQuery({ queryKey: ['library', resource, query], queryFn: () => (fetcher ? fetcher({ pageSize: 20, ...query }) : libraryService.list(resource, { pageSize: 20, ...query })) });
+  const list = useQuery({ queryKey: ['library', resource, query], queryFn: () => (fetcher ? fetcher({ pageSize: 20, ...query }) : service.list(resource, { pageSize: 20, ...query })) });
 
   return (
     <>

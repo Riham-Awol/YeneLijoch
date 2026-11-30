@@ -7,7 +7,7 @@ import { libraryService } from '../services/libraryService.js';
 
 vi.mock('../services/healthService.js', () => ({ getHealth: vi.fn().mockResolvedValue({ status: 'ok', checks: { database: { status: 'up', latencyMs: 1 } } }) }));
 vi.mock('../services/authService.js', () => ({ login: vi.fn(), restoreSession: vi.fn(), logout: vi.fn() }));
-vi.mock('../services/libraryService.js', () => ({ libraryService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), archive: vi.fn(), restore: vi.fn(), action: vi.fn() } }));
+vi.mock('../services/libraryService.js', () => ({ educationService: {}, libraryService: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), archive: vi.fn(), restore: vi.fn(), action: vi.fn() } }));
 
 const t3 = (en, am, om) => ({ en: { name: en }, am: am ? { name: am } : null, om: om ? { name: om } : null });
 const page = (items, extra = {}) => ({ items, page: 1, pageSize: 20, total: items.length, totalPages: 1, ...extra });

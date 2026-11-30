@@ -2,6 +2,7 @@
 import { PrismaClient } from '@prisma/client';
 import { seedLibrary } from './seed-data/seedLibrary.js';
 import { seedStories } from './seed-data/seedStories.js';
+import { seedActivities } from './seed-data/seedActivities.js';
 
 const prisma = new PrismaClient();
 
@@ -22,6 +23,8 @@ async function main() {
   console.log(`Library: ${lib.categories} categories, ${lib.regions} regions, ${lib.locations} locations, ${lib.communities} communities (samples ${withSamples ? 'published' : 'kept as drafts'}).`);
   const stories = await seedStories(prisma, { withSamples });
   console.log(`Stories: ${stories} sample stories created.`);
+  const acts = await seedActivities(prisma, { withSamples });
+  console.log(`Activities: ${acts.words} words, ${acts.quizzes} quizzes, ${acts.games} games created.`);
   console.log('Seed complete.');
 }
 

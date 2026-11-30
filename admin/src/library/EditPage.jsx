@@ -15,7 +15,7 @@ import { WorkflowPanel } from './WorkflowPanel.jsx';
  * Loads an item (or starts a new one), renders the resource form and handles save, archive and workflow.
  * renderForm({ item, onSubmit, readOnly }) → the form. onSubmit(body) returns a promise; throws API errors.
  */
-export function EditPage({ resource, basePath, titleNew, titleEdit, writePermission, archivable = true, editorial = false, renderForm, renderSide }) {
+export function EditPage({ service = libraryService, resource, basePath, titleNew, titleEdit, writePermission, archivable = true, editorial = false, renderForm, renderSide }) {
   const { id } = useParams();
   const isNew = !id || id === 'new';
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ export function EditPage({ resource, basePath, titleNew, titleEdit, writePermiss
   const { can } = useAuth();
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
-  const query = useQuery({ queryKey: ['library', resource, 'item', id], queryFn: () => libraryService.get(resource, id), enabled: !isNew });
+  const query = useQuery({ queryKey: ['library', resource, 'item', id], queryFn: () => service.get(resource, id), enabled: !isNew });
   const item = query.data;
   const readOnly = !can(writePermission) || item?.status === 'ARCHIVED';
 
@@ -36,7 +36,7 @@ export function EditPage({ resource, basePath, titleNew, titleEdit, writePermiss
   const onSubmit = async (body) => {
     setError(null);
     setSaved(false);
-    const next = isNew ? await libraryService.create(resource, body) : await libraryService.update(resource, id, body);
+    const next = isNew ? await service.create(resource, body) : await service.update(resource, id, body);
     refresh(next);
     setSaved(true);
     if (isNew) navigate(`${basePath}/${next.id}`, { replace: true });
@@ -45,7 +45,7 @@ export function EditPage({ resource, basePath, titleNew, titleEdit, writePermiss
 
   const act = useMutation({
     mutationFn: ({ action, notes }) =>
-      action === 'archive' && !editorial ? libraryService.archive(resource, id) : action === 'restore' && !editorial ? libraryService.restore(resource, id) : libraryService.action(resource, id, action, notes),
+      action === 'archive' && !editorial ? service.archive(resource, id) : action === 'restore' && !editorial ? service.restore(resource, id) : service.action(resource, id, action, notes),
     onMutate: () => setError(null),
     onSuccess: refresh,
     onError: (e) => setError(toApiError(e)),
@@ -77,7 +77,7 @@ export function EditPage({ resource, basePath, titleNew, titleEdit, writePermiss
         <div>{renderForm({ item, onSubmit, readOnly, isNew })}</div>
         {editorial && !isNew && (
           <div className="space-y-4">
-            <WorkflowPanel item={item} kind={editorial === 'story' ? 'story' : 'content'} busy={act.isPending} onAction={(action, notes) => act.mutateAsync({ action, notes }).catch(() => {})} />
+            <WorkflowPanel item={item} kind={typeof editorial === 'string' ? editorial : 'content'} busy={act.isPending} onAction={(action, notes) => act.mutateAsync({ action, notes }).catch(() => {})} />
             {renderSide?.({ item, onChanged: refresh })}
           </div>
         )}
