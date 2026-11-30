@@ -20,8 +20,9 @@ class ApiException implements Exception {
       final fields = <String, String>{};
       if (details is List) {
         for (final d in details) {
-          if (d is Map && d['field'] != null)
+          if (d is Map && d['field'] != null) {
             fields[d['field'].toString()] = d['message'].toString();
+          }
         }
       }
       return ApiException(

@@ -37,8 +37,9 @@ class AuthInterceptor extends Interceptor {
   ) async {
     if (options.extra[_skip] != true) {
       final tokens = await storage.readTokens();
-      if (tokens != null)
+      if (tokens != null) {
         options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+      }
     }
     handler.next(options);
   }
@@ -52,8 +53,9 @@ class AuthInterceptor extends Interceptor {
     final unauthorized = err.response?.statusCode == 401;
     if (!unauthorized ||
         req.extra[_skip] == true ||
-        req.extra['retried'] == true)
+        req.extra['retried'] == true) {
       return handler.next(err);
+    }
 
     final current = await storage.readTokens();
     if (current == null) return handler.next(err);

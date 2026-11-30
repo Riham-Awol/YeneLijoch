@@ -29,8 +29,9 @@ class JustAudioNarrationPlayer implements NarrationPlayer {
   final _completed = StreamController<void>.broadcast();
   late final StreamSubscription<PlayerState> _sub = _player.playerStateStream
       .listen((s) {
-        if (s.processingState == ProcessingState.completed)
+        if (s.processingState == ProcessingState.completed) {
           _completed.add(null);
+        }
       });
 
   @override
@@ -46,10 +47,11 @@ class JustAudioNarrationPlayer implements NarrationPlayer {
   @override
   Future<void> load(String url) async {
     final uri = Uri.parse(url);
-    // ignore: experimental_member_use
-    await _player.setAudioSource(
-      kIsWeb ? AudioSource.uri(uri) : LockCachingAudioSource(uri),
-    );
+    final source = kIsWeb
+        ? AudioSource.uri(uri)
+        // ignore: experimental_member_use
+        : LockCachingAudioSource(uri);
+    await _player.setAudioSource(source);
   }
 
   @override

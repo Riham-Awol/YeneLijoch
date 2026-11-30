@@ -61,8 +61,9 @@ class FakeLibraryRepository implements LibraryRepository {
   bool fail = false;
 
   void _check() {
-    if (fail)
+    if (fail) {
       throw const ApiException(code: 'NETWORK_ERROR', message: 'offline');
+    }
   }
 
   @override
@@ -88,12 +89,14 @@ class FakeLibraryRepository implements LibraryRepository {
     );
     _check();
     var list = [oromo, sidama];
-    if (regionId != null)
+    if (regionId != null) {
       list = list.where((c) => c.regions.any((r) => r.id == regionId)).toList();
-    if (q != null)
+    }
+    if (q != null) {
       list = list
           .where((c) => c.name.toLowerCase().contains(q.toLowerCase()))
           .toList();
+    }
     return list;
   }
 
@@ -143,8 +146,9 @@ class FakeLibraryRepository implements LibraryRepository {
     int? age,
   }) async {
     calls.add('search:$q:$lang');
-    if (q == 'zzz')
+    if (q == 'zzz') {
       return const SearchResults(communities: [], facts: [], categories: []);
+    }
     return const SearchResults(
       communities: [oromo],
       facts: [qubee],

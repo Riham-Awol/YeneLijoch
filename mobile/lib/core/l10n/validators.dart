@@ -18,8 +18,9 @@ class Validators {
   String? newPassword(String? v) {
     if (v == null || v.isEmpty) return t.errorRequired;
     if (v.length < 10) return t.errorPasswordShort;
-    if (!RegExp('[A-Za-z]').hasMatch(v) || !RegExp('[0-9]').hasMatch(v))
+    if (!RegExp('[A-Za-z]').hasMatch(v) || !RegExp('[0-9]').hasMatch(v)) {
       return t.errorPasswordLetterNumber;
+    }
     return null;
   }
 

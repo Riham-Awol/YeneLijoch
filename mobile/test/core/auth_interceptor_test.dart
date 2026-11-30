@@ -144,11 +144,12 @@ void main() {
     'keeps tokens when the refresh fails only because the network is down',
     () async {
       final (dio, _) = build((o) async {
-        if (o.path == '/auth/refresh')
+        if (o.path == '/auth/refresh') {
           throw DioException.connectionError(
             requestOptions: o,
             reason: 'offline',
           );
+        }
         return (
           401,
           {

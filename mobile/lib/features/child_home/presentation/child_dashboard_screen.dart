@@ -20,8 +20,9 @@ class ChildDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final child = ref.watch(activeChildProvider).value;
-    if (child == null)
+    if (child == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final text = Theme.of(context).textTheme;
     return AppPage(
       child: Column(

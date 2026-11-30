@@ -31,8 +31,9 @@ class ProfilesController extends AsyncNotifier<List<ChildProfile>> {
       for (final c in state.value ?? const <ChildProfile>[])
         c.id == id ? child : c,
     ]);
-    if (ref.read(activeChildProvider).value?.id == id)
+    if (ref.read(activeChildProvider).value?.id == id) {
       ref.read(activeChildProvider.notifier).set(child);
+    }
     return child;
   }
 
@@ -42,8 +43,9 @@ class ProfilesController extends AsyncNotifier<List<ChildProfile>> {
       for (final c in state.value ?? const <ChildProfile>[])
         if (c.id != id) c,
     ]);
-    if (ref.read(activeChildProvider).value?.id == id)
+    if (ref.read(activeChildProvider).value?.id == id) {
       ref.read(activeChildProvider.notifier).set(null);
+    }
   }
 }
 

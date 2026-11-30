@@ -48,8 +48,9 @@ String? authRedirect({
       location == Routes.childHome ||
       location.startsWith(Routes.explore) ||
       location.startsWith(Routes.stories);
-  if (childArea && activeChild.hasValue && activeChild.value == null)
+  if (childArea && activeChild.hasValue && activeChild.value == null) {
     return Routes.profiles;
+  }
   return null;
 }
 

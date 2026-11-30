@@ -43,12 +43,13 @@ class FakeAuthRepository implements AuthRepository {
       'preferredLanguage': preferredLanguage,
     };
     if (_offline() case final e?) throw e;
-    if (emailTaken)
+    if (emailTaken) {
       throw const ApiException(
         code: 'EMAIL_TAKEN',
         message: 'taken',
         statusCode: 409,
       );
+    }
     return AuthSession(
       Parent(
         id: 'p1',
@@ -67,12 +68,13 @@ class FakeAuthRepository implements AuthRepository {
   }) async {
     calls['login'] = {'email': email};
     if (_offline() case final e?) throw e;
-    if (password != this.password)
+    if (password != this.password) {
       throw const ApiException(
         code: 'INVALID_CREDENTIALS',
         message: 'bad',
         statusCode: 401,
       );
+    }
     return const AuthSession(testParent, testTokens);
   }
 
@@ -104,12 +106,13 @@ class FakeAuthRepository implements AuthRepository {
     required String passwordConfirmation,
   }) async {
     calls['reset'] = {'email': email, 'code': code};
-    if (code.toUpperCase() != resetCode)
+    if (code.toUpperCase() != resetCode) {
       throw const ApiException(
         code: 'INVALID_RESET_CODE',
         message: 'bad code',
         statusCode: 400,
       );
+    }
   }
 }
 
