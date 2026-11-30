@@ -136,5 +136,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exploreEthiopia": "Explore Ethiopia",
+  "exploreSubtitle": "Meet the people, places and traditions of Ethiopia.",
+  "communitiesTitle": "Communities",
+  "categoriesTitle": "Topics",
+  "searchHint": "Search people, places and facts",
+  "allRegions": "All regions",
+  "whereTheyLive": "Where they live",
+  "factsTitle": "Did you know?",
+  "relatedCommunities": "You might also like",
+  "noResults": "Nothing found. Try another word!",
+  "sampleBadge": "Sample",
+  "sampleNotice": "Sample content — still being reviewed by cultural experts.",
+  "comingSoonBadge": "Coming soon",
+  "notInYourLanguage": "Not in your language yet",
+  "sourcesTitle": "Where this comes from",
+  "factCount": "{count, plural, =0{No facts yet} =1{1 fact} other{{count} facts}}",
+  "@factCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewAll": "See all",
+  "searchTitle": "Search",
+  "back": "Back"
 }

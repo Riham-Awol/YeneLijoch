@@ -30,14 +30,31 @@ class ChildDashboardScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           Text(t.childGreeting(child.nickname), style: text.displayMedium, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.lg),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(color: AppColors.sunSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg)),
-            child: Row(children: [
-              const BrandLogo(size: 56),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(t.childComingSoon, style: text.titleMedium)),
-            ]),
+          Semantics(
+            button: true,
+            label: t.exploreEthiopia,
+            child: InkWell(
+              key: const ValueKey('open-explore'),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              onTap: () => context.push(Routes.explore),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(color: AppColors.sunSoft, borderRadius: BorderRadius.circular(AppSpacing.radiusLg), border: Border.all(color: AppColors.sun, width: 2)),
+                child: Row(children: [
+                  const BrandLogo(size: 64),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(t.exploreEthiopia, style: text.headlineSmall),
+                        Text(t.exploreSubtitle, style: text.bodyMedium),
+                      ]),
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_rounded, size: 32, color: AppColors.brandDark),
+                ]),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           AppButton(

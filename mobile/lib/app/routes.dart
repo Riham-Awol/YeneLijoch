@@ -13,6 +13,12 @@ abstract final class Routes {
   static const avatarPicker = '/profiles/avatar';
   static String editProfile(String id) => '/profiles/$id/edit';
   static const childHome = '/child';
+  static const explore = '/explore';
+  static const libraryCommunities = '/explore/communities';
+  static String libraryCommunity(String slug) => '/explore/communities/$slug';
+  static const libraryCategories = '/explore/topics';
+  static String libraryCategory(String slug, {String? communityId}) => '/explore/topics/$slug${communityId == null ? '' : '?community=$communityId'}';
+  static const librarySearch = '/explore/search';
 
   /// Reachable without signing in.
   static const public = {welcome, language, consent, register, login, forgotPassword, resetPassword};

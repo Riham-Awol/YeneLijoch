@@ -310,4 +310,70 @@ class AppLocalizationsAm extends AppLocalizations {
   String editProfileFor(String name) {
     return '$nameን አስተካክል';
   }
+
+  @override
+  String get exploreEthiopia => 'ኢትዮጵያን እንቃኝ';
+
+  @override
+  String get exploreSubtitle => 'የኢትዮጵያን ሕዝቦች፣ ቦታዎችና ባህሎች እንተዋወቅ።';
+
+  @override
+  String get communitiesTitle => 'ማኅበረሰቦች';
+
+  @override
+  String get categoriesTitle => 'ርዕሶች';
+
+  @override
+  String get searchHint => 'ሕዝቦችን፣ ቦታዎችንና እውነታዎችን ይፈልጉ';
+
+  @override
+  String get allRegions => 'ሁሉም ክልሎች';
+
+  @override
+  String get whereTheyLive => 'የሚኖሩበት';
+
+  @override
+  String get factsTitle => 'ያውቁ ኖሯል?';
+
+  @override
+  String get relatedCommunities => 'ይህም ሊወዱት ይችላሉ';
+
+  @override
+  String get noResults => 'ምንም አልተገኘም። ሌላ ቃል ይሞክሩ!';
+
+  @override
+  String get sampleBadge => 'ናሙና';
+
+  @override
+  String get sampleNotice => 'የናሙና ይዘት — በባህል ባለሙያዎች እየተገመገመ ነው።';
+
+  @override
+  String get comingSoonBadge => 'በቅርቡ';
+
+  @override
+  String get notInYourLanguage => 'ገና በቋንቋዎ አልተዘጋጀም';
+
+  @override
+  String get sourcesTitle => 'ምንጩ';
+
+  @override
+  String factCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count እውነታዎች',
+      one: '1 እውነታ',
+      zero: 'ገና እውነታ የለም',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewAll => 'ሁሉንም ይመልከቱ';
+
+  @override
+  String get searchTitle => 'ፈልግ';
+
+  @override
+  String get back => 'ተመለስ';
 }

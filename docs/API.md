@@ -135,6 +135,85 @@ The API refuses some changes, with these errors:
 
 Disabling an account signs it out everywhere immediately.
 
+## Cultural library: child-facing (`/library`, parent Bearer token)
+
+Only **published** content is returned:
+
+- **Community:** visible when it is not archived and its profile status is `PUBLISHED`.
+- **Fact:** visible when it is `PUBLISHED`, its category is not archived, and its community (if any) is visible.
+
+Every endpoint accepts these query parameters:
+
+- `lang`: `en` (default), `am` or `om`.
+  - Text falls back to English when a translation is missing.
+  - Each item then reports `language` and `isFallback: true`.
+- `age`: 2–12. Facts are filtered to `minAge ≤ age ≤ maxAge`.
+
+| Method | Path | Query | Response |
+|---|---|---|---|
+| GET | `/library/explore` | `lang, age` | `{ communities, categories (with factCount, communityCount), regions }` |
+| GET | `/library/communities` | `lang, q, regionId, categoryId, page, pageSize` | Page of community cards |
+| GET | `/library/communities/:idOrSlug` | `lang, age` | `{ community (overview, greeting, regions → locations, categories with factCount), facts, related }` |
+| GET | `/library/categories` | `lang, age` | `{ categories }` |
+| GET | `/library/categories/:idOrSlug` | `lang, age, communityId` | `{ category, facts, communities }` |
+| GET | `/library/facts` | `lang, age, q, communityId, categoryId, page, pageSize` | Page of fact cards |
+| GET | `/library/search` | `lang, age, q` (required) | `{ communities, facts, categories }` |
+
+Every card carries `isSample` (development sample content) and `isPlaceholder` (profile not yet written). Clients must label both.
+
+## Cultural library: staff (`/admin/library`, staff Bearer token)
+
+### Structural records (soft-archived)
+
+| Resource | Path | Write permission | Filters (besides `q`, `page`, `pageSize`, `includeArchived`) |
+|---|---|---|---|
+| Regions | `/admin/library/regions` | `content:manage` | — |
+| Locations | `/admin/library/locations` | `content:manage` | `regionId`, `kind` |
+| Categories | `/admin/library/categories` | `content:manage` | — |
+| Communities | `/admin/library/communities` | `content:manage` | `regionId`, `locationId`, `categoryId` |
+| References | `/admin/library/sources` | `content:write` | `sourceType` |
+
+Each resource supports `GET /`, `GET /:id`, `POST /`, `PATCH /:id`, `POST /:id/archive` and `POST /:id/restore`. Reading needs `content:read`.
+
+**Multilingual input.** Translatable fields are sent per language:
+
+```json
+{ "slug": "oromia", "translations": { "en": { "name": "Oromia" }, "am": { "name": "ኦሮሚያ" }, "om": { "name": "Oromiyaa" } } }
+```
+
+- At least one language is required.
+- On update, a language set to `null` is removed.
+- If no `slug` is sent, it is created from the English (or first) name.
+
+**Community places.** Communities take `locations: [{ regionId, locationId?, note? }]`, in display order, and `categoryIds: [...]`.
+
+- A community can be linked to many regions.
+- A location must belong to the region it is listed under.
+- The same place cannot be listed twice.
+
+### Editorial content (reviewed before publishing)
+
+| Resource | Path | Body |
+|---|---|---|
+| Community profiles | `/admin/library/profiles` | `communityId` (create only), `isPlaceholder`, `translations.{lang}.{overview, greeting}`, `sources: [{ sourceId, citation? }]` |
+| Cultural facts | `/admin/library/facts` | `communityId?`, `categoryId`, `minAge`, `maxAge`, `translations.{lang}.{title, body}`, `sources` |
+
+Filters: `status`, `communityId`, `categoryId` (facts), `isPlaceholder` (profiles), `isSample` (facts) and `q`.
+
+Workflow: `POST /:id/{submit|approve|reject|publish|unpublish|archive|restore}` with an optional `{ notes }`.
+
+| Action | From → to | Permission | Rules |
+|---|---|---|---|
+| submit | DRAFT → IN_REVIEW | `content:write` | Needs text in at least one language. Facts need at least one reference, and so do profiles that are not placeholders (`422 CONTENT_INCOMPLETE`). |
+| approve | IN_REVIEW → APPROVED | `reviews:cultural` | You cannot approve content you created or submitted (`403 SELF_REVIEW`). A Super Administrator may. |
+| reject | IN_REVIEW/APPROVED → DRAFT | `reviews:cultural` | `notes` required |
+| publish | APPROVED → PUBLISHED | `content:publish` | Content becomes visible to children |
+| unpublish | PUBLISHED → APPROVED | `content:publish` | |
+| archive | any → ARCHIVED | `content:publish` | |
+| restore | ARCHIVED → DRAFT | `content:write` | |
+
+Editing the content of an item that is in review, approved or published sends it back to **DRAFT**, so the change must be reviewed again.
+
 ### Roles and permissions
 
 | Permission | Super Admin | Content Admin | Story Editor | Cultural Reviewer | Language Reviewer | Educator |
@@ -143,6 +222,9 @@ Disabling an account signs it out everywhere immediately.
 | `admin_users:read` | ✔ | ✔ | | | | |
 | `admin_users:manage` | ✔ | | | | | |
 | `content:manage` | ✔ | ✔ | | | | |
+| `content:read` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `content:write` | ✔ | ✔ | ✔ | | | |
+| `content:publish` | ✔ | ✔ | | | | |
 | `stories:read` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `stories:write` | ✔ | ✔ | ✔ | | | |
 | `stories:publish` | ✔ | ✔ | | | | |
@@ -153,4 +235,5 @@ Disabling an account signs it out everywhere immediately.
 
 - Permissions are defined in `backend/src/modules/admin/permissions.js`.
 - The role is read from the database on every request, so a role change applies immediately.
-- The `stories:*`, `reviews:*`, `content:*` and `education:*` permissions are prepared now and will guard the content features in later phases.
+- `content:*` and `reviews:cultural` guard the cultural library (Phase 3).
+- `stories:*`, `reviews:language` and `education:*` guard later phases.

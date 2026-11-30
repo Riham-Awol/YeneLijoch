@@ -7,10 +7,12 @@ import 'package:little_ethiopia/core/network/api_client.dart';
 import 'package:little_ethiopia/features/auth/application/auth_controller.dart';
 import 'package:little_ethiopia/features/auth/data/token_storage.dart';
 import 'package:little_ethiopia/features/profiles/application/profiles_controller.dart';
+import 'package:little_ethiopia/features/library/application/library_providers.dart';
 import 'package:little_ethiopia/features/system/data/health_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
+import 'fake_library.dart';
 
 class FakeHealthRepository implements HealthRepository {
   FakeHealthRepository({this.ok = true, this.fail = false});
@@ -24,12 +26,13 @@ class FakeHealthRepository implements HealthRepository {
 }
 
 class TestApp {
-  TestApp(this.container, this.prefs, this.storage, this.auth, this.profiles);
+  TestApp(this.container, this.prefs, this.storage, this.auth, this.profiles, this.library);
   final ProviderContainer container;
   final SharedPreferences prefs;
   final InMemoryTokenStorage storage;
   final FakeAuthRepository auth;
   final FakeProfilesRepository profiles;
+  final FakeLibraryRepository library;
 }
 
 /// Pumps the full app with in-memory storage and fake API repositories.
@@ -40,6 +43,7 @@ Future<TestApp> pumpApp(
   FakeAuthRepository? auth,
   FakeProfilesRepository? profiles,
   bool signedIn = false,
+  FakeLibraryRepository? library,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -51,6 +55,7 @@ Future<TestApp> pumpApp(
   if (signedIn) storage.tokens = testTokens;
   final fakeAuth = auth ?? FakeAuthRepository();
   final fakeProfiles = profiles ?? FakeProfilesRepository();
+  final fakeLibrary = library ?? FakeLibraryRepository();
 
   final container = ProviderContainer(overrides: [
     sharedPreferencesProvider.overrideWithValue(instance),
@@ -58,10 +63,11 @@ Future<TestApp> pumpApp(
     healthRepositoryProvider.overrideWithValue(health ?? FakeHealthRepository()),
     authRepositoryProvider.overrideWithValue(fakeAuth),
     profilesRepositoryProvider.overrideWithValue(fakeProfiles),
+    libraryRepositoryProvider.overrideWithValue(fakeLibrary),
   ]);
   addTearDown(container.dispose);
 
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const LittleEthiopiaApp()));
   await tester.pumpAndSettle();
-  return TestApp(container, instance, storage, fakeAuth, fakeProfiles);
+  return TestApp(container, instance, storage, fakeAuth, fakeProfiles, fakeLibrary);
 }

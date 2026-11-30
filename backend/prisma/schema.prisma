@@ -146,3 +146,322 @@ model PasswordResetCode {
   @@index([parentId])
   @@map("password_reset_codes")
 }
+
+// ──────────────────────── Phase 3: Ethiopian cultural library ────────────────────────
+// Multilingual pattern: every translatable entity has a <Entity>Translation table with one row per
+// language (en | am | om), unique on (parentId, language). Structural records are soft-archived
+// (archivedAt). Reviewable content (profiles, facts) follows ContentStatus.
+
+/// Editorial workflow shared by all reviewable content.
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LocationKind {
+  CITY
+  TOWN
+  ZONE
+  AREA
+  LANDMARK
+  NATURAL_FEATURE
+}
+
+enum SourceType {
+  BOOK
+  ARTICLE
+  WEBSITE
+  INTERVIEW
+  MUSEUM
+  ARCHIVE
+  OTHER
+}
+
+/// Administrative region (e.g. Oromia). Communities are NOT tied to a single region.
+model Region {
+  id         String    @id @default(uuid()) @db.Char(36)
+  slug       String    @unique @db.VarChar(80)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  translations   RegionTranslation[]
+  locations      GeographicLocation[]
+  communityLinks CommunityLocation[]
+
+  @@map("regions")
+}
+
+model RegionTranslation {
+  id          String   @id @default(uuid()) @db.Char(36)
+  regionId    String   @db.Char(36)
+  language    Language
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+
+  region Region @relation(fields: [regionId], references: [id], onDelete: Cascade)
+
+  @@unique([regionId, language])
+  @@map("region_translations")
+}
+
+/// A city, town, zone, landmark or natural feature inside a region.
+model GeographicLocation {
+  id         String       @id @default(uuid()) @db.Char(36)
+  slug       String       @unique @db.VarChar(80)
+  regionId   String       @db.Char(36)
+  kind       LocationKind
+  latitude   Decimal?     @db.Decimal(9, 6)
+  longitude  Decimal?     @db.Decimal(9, 6)
+  archivedAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  region         Region                @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  translations   LocationTranslation[]
+  communityLinks CommunityLocation[]
+
+  @@index([regionId])
+  @@map("geographic_locations")
+}
+
+model LocationTranslation {
+  id          String   @id @default(uuid()) @db.Char(36)
+  locationId  String   @db.Char(36)
+  language    Language
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+
+  location GeographicLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, language])
+  @@map("location_translations")
+}
+
+/// A cultural community (people). Linked to many regions/locations and categories.
+model CulturalCommunity {
+  id         String    @id @default(uuid()) @db.Char(36)
+  slug       String    @unique @db.VarChar(80)
+  sortOrder  Int       @default(0)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  translations CommunityTranslation[]
+  locations    CommunityLocation[]
+  categories   CommunityCategory[]
+  profile      CommunityProfile?
+  facts        CulturalFact[]
+
+  @@map("cultural_communities")
+}
+
+model CommunityTranslation {
+  id               String   @id @default(uuid()) @db.Char(36)
+  communityId      String   @db.Char(36)
+  language         Language
+  name             String   @db.VarChar(120)
+  alternativeNames String?  @db.VarChar(255) /// other names/spellings, comma separated
+  summary          String?  @db.Text
+
+  community CulturalCommunity @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, language])
+  @@map("community_translations")
+}
+
+/// Where a community lives: always a region, optionally a specific location within it.
+model CommunityLocation {
+  id          String  @id @default(uuid()) @db.Char(36)
+  communityId String  @db.Char(36)
+  regionId    String  @db.Char(36)
+  locationId  String? @db.Char(36)
+  note        String? @db.VarChar(255)
+  position    Int     @default(0) /// display order chosen by the editor (first = main)
+
+  community CulturalCommunity   @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  region    Region              @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  location  GeographicLocation? @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@index([communityId])
+  @@index([regionId])
+  @@index([locationId])
+  @@map("community_locations")
+}
+
+/// The 14 cultural categories (Introduction, History and heritage, …). Managed in the dashboard.
+model CulturalCategory {
+  id         String    @id @default(uuid()) @db.Char(36)
+  slug       String    @unique @db.VarChar(80)
+  sortOrder  Int       @default(0)
+  iconKey    String    @db.VarChar(40)
+  colorHex   String    @db.Char(7)
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  translations   CategoryTranslation[]
+  communityLinks CommunityCategory[]
+  facts          CulturalFact[]
+
+  @@map("cultural_categories")
+}
+
+model CategoryTranslation {
+  id          String   @id @default(uuid()) @db.Char(36)
+  categoryId  String   @db.Char(36)
+  language    Language
+  name        String   @db.VarChar(120)
+  description String?  @db.Text
+
+  category CulturalCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, language])
+  @@map("category_translations")
+}
+
+/// Which categories are relevant for a community (many-to-many).
+model CommunityCategory {
+  communityId String @db.Char(36)
+  categoryId  String @db.Char(36)
+
+  community CulturalCommunity @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  category  CulturalCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([communityId, categoryId])
+  @@index([categoryId])
+  @@map("community_categories")
+}
+
+/// The child-facing overview of a community. Reviewed before publishing.
+model CommunityProfile {
+  id            String        @id @default(uuid()) @db.Char(36)
+  communityId   String        @unique @db.Char(36)
+  status        ContentStatus @default(DRAFT)
+  isPlaceholder Boolean       @default(false) /// shown while accurate content is still being reviewed
+  isSample      Boolean       @default(false) /// development sample data, labelled in every client
+  submittedById String?       @db.Char(36)
+  submittedAt   DateTime?
+  reviewedById  String?       @db.Char(36)
+  reviewedAt    DateTime?
+  reviewNotes   String?       @db.Text
+  publishedById String?       @db.Char(36)
+  publishedAt   DateTime?
+  createdById   String?       @db.Char(36)
+  updatedById   String?       @db.Char(36)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  community    CulturalCommunity             @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  translations CommunityProfileTranslation[]
+  sources      ProfileSource[]
+
+  @@index([status])
+  @@map("community_profiles")
+}
+
+model CommunityProfileTranslation {
+  id        String   @id @default(uuid()) @db.Char(36)
+  profileId String   @db.Char(36)
+  language  Language
+  overview  String   @db.Text
+  greeting  String?  @db.VarChar(200) /// e.g. a common greeting, shown with its pronunciation
+
+  profile CommunityProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, language])
+  @@map("community_profile_translations")
+}
+
+/// A short, child-friendly fact. Must cite at least one source before review.
+model CulturalFact {
+  id            String        @id @default(uuid()) @db.Char(36)
+  communityId   String?       @db.Char(36) /// null = shared/national
+  categoryId    String        @db.Char(36)
+  status        ContentStatus @default(DRAFT)
+  isSample      Boolean       @default(false)
+  minAge        Int           @default(3) @db.TinyInt
+  maxAge        Int           @default(10) @db.TinyInt
+  submittedById String?       @db.Char(36)
+  submittedAt   DateTime?
+  reviewedById  String?       @db.Char(36)
+  reviewedAt    DateTime?
+  reviewNotes   String?       @db.Text
+  publishedById String?       @db.Char(36)
+  publishedAt   DateTime?
+  createdById   String?       @db.Char(36)
+  updatedById   String?       @db.Char(36)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  community    CulturalCommunity? @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category     CulturalCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  translations FactTranslation[]
+  sources      FactSource[]
+
+  @@index([status])
+  @@index([communityId])
+  @@index([categoryId])
+  @@map("cultural_facts")
+}
+
+model FactTranslation {
+  id       String   @id @default(uuid()) @db.Char(36)
+  factId   String   @db.Char(36)
+  language Language
+  title    String   @db.VarChar(160)
+  body     String   @db.Text
+
+  fact CulturalFact @relation(fields: [factId], references: [id], onDelete: Cascade)
+
+  @@unique([factId, language])
+  @@map("fact_translations")
+}
+
+/// A reference (book, article, website, interview…) used to verify content.
+model CulturalSource {
+  id            String     @id @default(uuid()) @db.Char(36)
+  title         String     @db.VarChar(300)
+  author        String?    @db.VarChar(200)
+  publisher     String?    @db.VarChar(200)
+  url           String?    @db.VarChar(500)
+  publishedYear Int?       @db.SmallInt
+  sourceType    SourceType @default(OTHER)
+  accessedAt    DateTime?  @db.Date
+  notes         String?    @db.Text
+  archivedAt    DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  facts    FactSource[]
+  profiles ProfileSource[]
+
+  @@map("cultural_sources")
+}
+
+model FactSource {
+  factId   String  @db.Char(36)
+  sourceId String  @db.Char(36)
+  citation String? @db.VarChar(255) /// page, section, timestamp…
+
+  fact   CulturalFact   @relation(fields: [factId], references: [id], onDelete: Cascade)
+  source CulturalSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@id([factId, sourceId])
+  @@map("fact_sources")
+}
+
+model ProfileSource {
+  profileId String  @db.Char(36)
+  sourceId  String  @db.Char(36)
+  citation  String? @db.VarChar(255)
+
+  profile CommunityProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  source  CulturalSource   @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@id([profileId, sourceId])
+  @@map("profile_sources")
+}

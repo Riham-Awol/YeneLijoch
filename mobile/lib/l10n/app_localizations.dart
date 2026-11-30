@@ -669,6 +669,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit {name}'**
   String editProfileFor(String name);
+
+  /// No description provided for @exploreEthiopia.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Ethiopia'**
+  String get exploreEthiopia;
+
+  /// No description provided for @exploreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet the people, places and traditions of Ethiopia.'**
+  String get exploreSubtitle;
+
+  /// No description provided for @communitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Communities'**
+  String get communitiesTitle;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get categoriesTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people, places and facts'**
+  String get searchHint;
+
+  /// No description provided for @allRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'All regions'**
+  String get allRegions;
+
+  /// No description provided for @whereTheyLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Where they live'**
+  String get whereTheyLive;
+
+  /// No description provided for @factsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you know?'**
+  String get factsTitle;
+
+  /// No description provided for @relatedCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'You might also like'**
+  String get relatedCommunities;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try another word!'**
+  String get noResults;
+
+  /// No description provided for @sampleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get sampleBadge;
+
+  /// No description provided for @sampleNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample content — still being reviewed by cultural experts.'**
+  String get sampleNotice;
+
+  /// No description provided for @comingSoonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoonBadge;
+
+  /// No description provided for @notInYourLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your language yet'**
+  String get notInYourLanguage;
+
+  /// No description provided for @sourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where this comes from'**
+  String get sourcesTitle;
+
+  /// No description provided for @factCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No facts yet} =1{1 fact} other{{count} facts}}'**
+  String factCount(int count);
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get viewAll;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate

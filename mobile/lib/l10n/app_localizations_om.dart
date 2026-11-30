@@ -324,4 +324,72 @@ class AppLocalizationsOm extends AppLocalizations {
   String editProfileFor(String name) {
     return '$name sirreessi';
   }
+
+  @override
+  String get exploreEthiopia => 'Itoophiyaa haa qorannu';
+
+  @override
+  String get exploreSubtitle =>
+      'Ummata, bakkeewwan fi aadaa Itoophiyaa haa beeknu.';
+
+  @override
+  String get communitiesTitle => 'Hawaasota';
+
+  @override
+  String get categoriesTitle => 'Mata-dureewwan';
+
+  @override
+  String get searchHint => 'Ummata, bakka fi dhugaa barbaadi';
+
+  @override
+  String get allRegions => 'Naannolee hunda';
+
+  @override
+  String get whereTheyLive => 'Bakka jiraatan';
+
+  @override
+  String get factsTitle => 'Beektaa?';
+
+  @override
+  String get relatedCommunities => 'Kanas jaallachuu dandeessa';
+
+  @override
+  String get noResults => 'Homtuu hin argamne. Jecha biraa yaali!';
+
+  @override
+  String get sampleBadge => 'Fakkeenya';
+
+  @override
+  String get sampleNotice =>
+      'Qabiyyee fakkeenyaa — ogeeyyii aadaatiin gamaaggamamaa jira.';
+
+  @override
+  String get comingSoonBadge => 'Dhiyootti';
+
+  @override
+  String get notInYourLanguage => 'Ammaaf afaan keetiin hin jiru';
+
+  @override
+  String get sourcesTitle => 'Maddi isaa';
+
+  @override
+  String factCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dhugaawwan $count',
+      one: 'Dhugaa 1',
+      zero: 'Ammaaf dhugaan hin jiru',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewAll => 'Hunda ilaali';
+
+  @override
+  String get searchTitle => 'Barbaadi';
+
+  @override
+  String get back => 'Duubatti';
 }

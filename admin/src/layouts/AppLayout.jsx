@@ -9,7 +9,9 @@ import { useAuth } from '../auth/useAuth.js';
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { can } = useAuth();
-  const items = NAV_ITEMS.filter((i) => !i.permission || can(i.permission));
+  const visible = NAV_ITEMS.filter((i) => i.section || !i.permission || can(i.permission));
+  // drop section headings that have no visible links under them
+  const items = visible.filter((i, idx) => !i.section || (visible[idx + 1] && !visible[idx + 1].section));
   return (
     <div className="flex h-full">
       <Sidebar items={items} open={menuOpen} onClose={() => setMenuOpen(false)} />

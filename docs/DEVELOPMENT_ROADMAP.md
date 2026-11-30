@@ -1,7 +1,6 @@
 # Little Ethiopia — Development Roadmap
 
-> **Note:** This roadmap was reconstructed from the phase instructions supplied so far (Phases 1 and 2) and the PRD goals.
-> Phases 3+ are a **proposed** sequence. Replace them with the approved technical roadmap if it differs.
+> **Note:** Phases 1–6 follow the product owner's phase instructions. Phases 7+ are a **proposed** sequence. Replace them with the approved technical roadmap if it differs.
 
 Each phase is finished only when:
 
@@ -15,17 +14,15 @@ The next phase does not start until then.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Project foundation: monorepo, Flutter, React admin, Express + Prisma + MySQL, health check, docs, CI | ✅ Complete (CI green, incl. Android APK) |
-| 2 | Authentication, onboarding and child profiles | ✅ Implemented — awaiting approval |
-| 3 | *(proposed)* Cultural content model: communities, regions (many-to-many), topics, languages, references | — |
-| 4 | *(proposed)* Admin story authoring and the multi-step review workflow (cultural and language review, publish) | — |
-| 5 | *(proposed)* Mobile story library and interactive, swipeable story reader in en/am/om | — |
-| 6 | *(proposed)* Media pipeline: Cloudinary uploads, image/audio variants, CDN delivery | — |
+| 2 | Authentication, onboarding and child profiles | ✅ Complete |
+| 3 | Ethiopian cultural library: regions, locations, communities, categories, profiles, facts, references | ✅ Implemented |
+| 4 | Storytelling engine and mobile story reader | ⏳ Next |
+| 5 | Multilingual content and audio narration | — |
+| 6 | Educational activities and games | — |
 | 7 | *(proposed)* Offline mode: SQLite cache, downloads, sync | — |
-| 8 | *(proposed)* Narration and audio: per-language narration, read-along highlighting | — |
-| 9 | *(proposed)* Learning activities: quizzes, word games, progress and achievements per child | — |
-| 10 | *(proposed)* AI-assisted writing and illustration, with mandatory human review before publishing | — |
-| 11 | *(proposed)* Accessibility, performance, security review, parental controls | — |
-| 12 | *(proposed)* Production deployment (Render, Vercel), Play Store release, monitoring | — |
+| 8 | *(proposed)* AI-assisted writing and illustration, with mandatory human review | — |
+| 9 | *(proposed)* Accessibility, performance, security review, parental controls | — |
+| 10 | *(proposed)* Production deployment (Render, Vercel), Play Store release, monitoring | — |
 
 ## Phase 1 — Project foundation ✅
 
@@ -88,7 +85,38 @@ The next phase does not start until then.
   - Team page (list, create, change role, enable/disable), account menu and sign-out.
 - **Docs:** [API.md](API.md), [SECURITY.md](SECURITY.md), plus updated architecture and setup.
 
+## Phase 3 — Ethiopian cultural library ✅
+
+**Delivered**
+
+- **Prisma models and migrations:**
+  - regions, geographic locations and cultural communities;
+  - community ↔ region/location links (many, ordered) and community ↔ category links;
+  - the 14 categories;
+  - community profiles and cultural facts, under the editorial workflow;
+  - references with citations.
+  - All text is in en/am/om translation tables.
+- **Shared workflow:** draft → in review → approved → published (+ archive/restore), with permission checks, a self-review guard, required rejection notes, and re-review after edits.
+- **Admin API:** CRUD, archive/restore, search, filters and pagination for all seven resources.
+- **Child API:** only published content, language fallback, age filtering, search, related communities.
+- **Seed:**
+  - 14 categories, 7 regions, 7 locations, and 5 communities (Oromo, Amhara, Tigrayan, Somali, Sidama).
+  - Each community has a labelled **placeholder** profile.
+  - 8 labelled **sample** facts, each citing a UNESCO or Britannica reference. They are published only outside production.
+  - 4 facts stay in DRAFT because they still need a reference.
+- **Admin dashboard:**
+  - A "Cultural library" section with seven list and edit pages.
+  - Reusable data table, URL-backed search, filters and pagination, three-language tabs, and a workflow panel.
+- **Mobile:**
+  - Explore Ethiopia, community list (region chips, topic filter, search) and community detail (overview, places, topics, fact cards with sources, related communities).
+  - Topic list and detail, and a search page.
+  - Sample, placeholder and "not in your language" badges.
+  - Layouts are safe for large text.
+- **Docs:** [CONTENT_GUIDELINES.md](CONTENT_GUIDELINES.md), API reference and updated data model.
+
 ## Open items (tracked across phases)
+
+- **Seeded cultural content is unreviewed.** All 5 community profiles are placeholders. The 8 sample facts and their references must be verified by Cultural and Language Reviewers before release. Production seeding never publishes them.
 
 - **Privacy notice text:** the consent screen summarises data use, and the API records the accepted version. The full legal Privacy Notice must be written and reviewed by legal counsel before public release. The app does not link to a document yet.
 - **Reset email language:** the password reset email is in English only. It should be localized (am/om) once the email copy is reviewed.

@@ -84,6 +84,22 @@ See **[API.md](API.md)** for the full reference. It covers health, parent authen
 | `admin_users` | Staff accounts with one `AdminRole` each. `isActive` can be switched off. |
 | `sessions` | One row per signed-in device or browser, for parents and staff. Stores the refresh-token hash, the previous hash (for reuse detection), the active child, expiry and revocation. |
 | `password_reset_codes` | HMAC of a one-time reset code, with attempts, expiry and used-at |
+| `regions` + `region_translations` | Administrative regions |
+| `geographic_locations` + `location_translations` | Cities, towns, zones, landmarks and natural features inside a region (optional coordinates) |
+| `cultural_communities` + `community_translations` | Communities: name, other names, summary per language |
+| `community_locations` | Community ↔ region (+ optional location), with display order. **Many per community**: no single-region assumption. |
+| `cultural_categories` + `category_translations` | The 14 topics: order, icon key, colour |
+| `community_categories` | Community ↔ category (many-to-many) |
+| `community_profiles` + `community_profile_translations` | Child-facing overview, using the editorial workflow. Flags: `isPlaceholder`, `isSample`. |
+| `cultural_facts` + `fact_translations` | Short facts with an age range, using the editorial workflow |
+| `cultural_sources`, `fact_sources`, `profile_sources` | References and the citations that link them to content |
+
+**Multilingual pattern.**
+
+- Every translatable entity has a `<entity>_translations` table with one row per language (`en`, `am`, `om`), unique on `(parentId, language)`.
+- Structural records are soft-archived with `archivedAt`.
+- Reviewable content uses `ContentStatus` (`DRAFT`, `IN_REVIEW`, `APPROVED`, `PUBLISHED`, `ARCHIVED`) plus review fields: submitted by/at, reviewed by/at, notes, published by/at.
+- The workflow rules live in one place, `backend/src/lib/workflow.js`, and are reused for stories, quizzes and games.
 
 The design is **data-minimised by design**. Children have no logins, no photos and no full date of birth. See [SECURITY.md](SECURITY.md).
 
@@ -156,6 +172,7 @@ mobile/lib/
 │   ├── welcome/                 welcome screen, API status
 │   ├── auth/                    token storage, AuthInterceptor, AuthRepository, AuthController,
 │   │                            language / consent / register / login / forgot / reset screens
+│   ├── library/                 LibraryRepository, Explore, community list/detail, topics, fact cards, search
 │   ├── profiles/                ProfilesRepository, profiles + active-child controllers,
 │   │                            "Who's reading?", profile form, avatar picker
 │   └── child_home/              child dashboard (placeholder until stories arrive)

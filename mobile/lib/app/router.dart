@@ -11,6 +11,11 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/child_home/presentation/child_dashboard_screen.dart';
+import '../features/library/presentation/category_screens.dart';
+import '../features/library/presentation/community_detail_screen.dart';
+import '../features/library/presentation/community_list_screen.dart';
+import '../features/library/presentation/explore_screen.dart';
+import '../features/library/presentation/library_search_screen.dart';
 import '../features/profiles/application/profiles_controller.dart';
 import '../features/profiles/domain/child_profile.dart';
 import '../features/profiles/presentation/avatar_picker_screen.dart';
@@ -32,7 +37,8 @@ String? authRedirect({required AsyncValue<AuthState> auth, required AsyncValue<C
     return expired ? Routes.login : Routes.welcome;
   }
   if (isPublic || location == Routes.splash) return Routes.profiles;
-  if (location == Routes.childHome && activeChild.hasValue && activeChild.value == null) return Routes.profiles;
+  final childArea = location == Routes.childHome || location.startsWith(Routes.explore);
+  if (childArea && activeChild.hasValue && activeChild.value == null) return Routes.profiles;
   return null;
 }
 
@@ -72,6 +78,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(path: Routes.childHome, builder: (_, _) => const ChildDashboardScreen()),
+      GoRoute(path: Routes.explore, builder: (_, _) => const ExploreScreen()),
+      GoRoute(path: Routes.libraryCommunities, builder: (_, s) => CommunityListScreen(regionId: s.uri.queryParameters['region'], categoryId: s.uri.queryParameters['category'])),
+      GoRoute(path: '/explore/communities/:slug', builder: (_, s) => CommunityDetailScreen(slug: s.pathParameters['slug']!)),
+      GoRoute(path: Routes.libraryCategories, builder: (_, _) => const CategoryListScreen()),
+      GoRoute(path: '/explore/topics/:slug', builder: (_, s) => CategoryDetailScreen(slug: s.pathParameters['slug']!, communityId: s.uri.queryParameters['community'])),
+      GoRoute(path: Routes.librarySearch, builder: (_, s) => LibrarySearchScreen(query: s.uri.queryParameters['q'] ?? '')),
     ],
   );
   ref.onDispose(router.dispose);

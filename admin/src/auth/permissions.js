@@ -3,6 +3,28 @@ export const PERMISSIONS = {
   ADMIN_USERS_READ: 'admin_users:read',
   ADMIN_USERS_MANAGE: 'admin_users:manage',
   DASHBOARD_VIEW: 'dashboard:view',
+  CONTENT_MANAGE: 'content:manage',
+  CONTENT_READ: 'content:read',
+  CONTENT_WRITE: 'content:write',
+  CONTENT_PUBLISH: 'content:publish',
+  REVIEW_CULTURAL: 'reviews:cultural',
+  REVIEW_LANGUAGE: 'reviews:language',
+  STORIES_READ: 'stories:read',
+  STORIES_WRITE: 'stories:write',
+  STORIES_PUBLISH: 'stories:publish',
+  EDUCATION_MANAGE: 'education:manage',
+};
+
+export const LANGUAGES = [
+  { code: 'en', label: 'English', native: 'English' },
+  { code: 'am', label: 'Amharic', native: 'አማርኛ' },
+  { code: 'om', label: 'Afaan Oromoo', native: 'Afaan Oromoo' },
+];
+
+/** Best display name from a { en, am, om } translation map. */
+export const pickText = (translations, field = 'name') => {
+  for (const l of ['en', 'am', 'om']) if (translations?.[l]?.[field]) return translations[l][field];
+  return '—';
 };
 
 export const ROLE_OPTIONS = [

@@ -6,7 +6,22 @@ import { clearOutbox } from '../src/lib/mailer.js';
 export const CONSENT = process.env.PRIVACY_CONSENT_VERSION || '1.0';
 export const GOOD_PASSWORD = 'Selam2026safe';
 
+export async function resetLibrary() {
+  await prisma.factSource.deleteMany();
+  await prisma.profileSource.deleteMany();
+  await prisma.culturalFact.deleteMany();
+  await prisma.communityProfile.deleteMany();
+  await prisma.communityCategory.deleteMany();
+  await prisma.communityLocation.deleteMany();
+  await prisma.culturalCommunity.deleteMany();
+  await prisma.geographicLocation.deleteMany();
+  await prisma.region.deleteMany();
+  await prisma.culturalCategory.deleteMany();
+  await prisma.culturalSource.deleteMany();
+}
+
 export async function resetDb() {
+  await resetLibrary();
   await prisma.session.deleteMany();
   await prisma.passwordResetCode.deleteMany();
   await prisma.childProfile.deleteMany();

@@ -22,8 +22,10 @@ export function Sidebar({ items, open, onClose }) {
             <X className="size-5" />
           </button>
         </div>
-        <nav className="flex-1 space-y-1 px-3">
-          {items.map(({ to, label, icon: Icon, end }) => (
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+          {items.map(({ to, label, icon: Icon, end, section }) => section ? (
+            <div key={section} className="px-3 pb-1 pt-4 text-xs font-extrabold uppercase tracking-wide text-ink-muted">{section}</div>
+          ) : (
             <NavLink
               key={to}
               to={to}

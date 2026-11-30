@@ -319,4 +319,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String editProfileFor(String name) {
     return 'Edit $name';
   }
+
+  @override
+  String get exploreEthiopia => 'Explore Ethiopia';
+
+  @override
+  String get exploreSubtitle =>
+      'Meet the people, places and traditions of Ethiopia.';
+
+  @override
+  String get communitiesTitle => 'Communities';
+
+  @override
+  String get categoriesTitle => 'Topics';
+
+  @override
+  String get searchHint => 'Search people, places and facts';
+
+  @override
+  String get allRegions => 'All regions';
+
+  @override
+  String get whereTheyLive => 'Where they live';
+
+  @override
+  String get factsTitle => 'Did you know?';
+
+  @override
+  String get relatedCommunities => 'You might also like';
+
+  @override
+  String get noResults => 'Nothing found. Try another word!';
+
+  @override
+  String get sampleBadge => 'Sample';
+
+  @override
+  String get sampleNotice =>
+      'Sample content — still being reviewed by cultural experts.';
+
+  @override
+  String get comingSoonBadge => 'Coming soon';
+
+  @override
+  String get notInYourLanguage => 'Not in your language yet';
+
+  @override
+  String get sourcesTitle => 'Where this comes from';
+
+  @override
+  String factCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count facts',
+      one: '1 fact',
+      zero: 'No facts yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewAll => 'See all';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get back => 'Back';
 }

@@ -1,8 +1,17 @@
-import { LayoutDashboard, Users } from 'lucide-react';
+import { BookMarked, Globe2, LayoutDashboard, Lightbulb, MapPin, Shapes, UserRoundSearch, Users, UsersRound } from 'lucide-react';
 import { PERMISSIONS } from '../../auth/permissions.js';
 
 /* Only routes that actually exist are listed, and only to staff who have the permission. */
 export const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, permission: PERMISSIONS.DASHBOARD_VIEW },
+  { section: 'Cultural library' },
+  { to: '/library/communities', label: 'Communities', icon: UsersRound, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/profiles', label: 'Community profiles', icon: UserRoundSearch, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/facts', label: 'Cultural facts', icon: Lightbulb, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/categories', label: 'Categories', icon: Shapes, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/regions', label: 'Regions', icon: Globe2, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/locations', label: 'Locations', icon: MapPin, permission: PERMISSIONS.CONTENT_READ },
+  { to: '/library/sources', label: 'References', icon: BookMarked, permission: PERMISSIONS.CONTENT_READ },
+  { section: 'Administration' },
   { to: '/team', label: 'Team', icon: Users, permission: PERMISSIONS.ADMIN_USERS_READ },
 ];
