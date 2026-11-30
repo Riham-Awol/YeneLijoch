@@ -68,3 +68,22 @@ export const slugSchema = z
   .min(2, 'Slug is too short')
   .max(80)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens');
+
+/**
+ * Languages whose text really changed: compares the input with stored rows field by field.
+ * A language set to null counts as changed only if it existed.
+ */
+export function changedLanguages(existingRows = [], input = {}, fields) {
+  const out = [];
+  for (const lang of LANGS) {
+    if (!(lang in input) || input[lang] === undefined) continue;
+    const before = existingRows.find((r) => r.language === lang);
+    const after = input[lang];
+    if (after === null) {
+      if (before) out.push(lang);
+      continue;
+    }
+    if (!before || fields.some((f) => (after[f] ?? null) !== (before[f] ?? null) && after[f] !== undefined)) out.push(lang);
+  }
+  return out;
+}

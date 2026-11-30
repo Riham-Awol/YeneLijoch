@@ -9,7 +9,7 @@ import { seedLibrary } from '../prisma/seed-data/seedLibrary.js';
 const app = createTestApp();
 const api = () => request(app);
 const S = '/api/v1/admin/stories';
-let editor, reviewer, publisher, png;
+let editor, reviewer, publisher, langReviewer, png;
 
 beforeEach(async () => {
   await resetDb();
@@ -17,6 +17,7 @@ beforeEach(async () => {
   editor = await adminLogin(app, await createAdminUser({ role: 'STORY_EDITOR' }));
   reviewer = await adminLogin(app, await createAdminUser({ role: 'CULTURAL_REVIEWER' }));
   publisher = await adminLogin(app, await createAdminUser({ role: 'CONTENT_ADMIN' }));
+  langReviewer = await adminLogin(app, await createAdminUser({ role: 'LANGUAGE_REVIEWER' }));
   png ??= await makePng(1200, 750);
 });
 afterAll(() => rm(uploadRoot(), { recursive: true, force: true }));
@@ -52,9 +53,18 @@ async function completeStory(n = 10) {
   return story;
 }
 
+async function approveLanguage(storyId, lang) {
+  const st = (await api().get(`${S}/${storyId}`).set(editor.auth)).body.story;
+  if (st.languageReport.languages.find((l) => l.language === lang).status !== 'IN_REVIEW') {
+    expect((await api().post(`${S}/${storyId}/languages/${lang}/submit`).set(editor.auth)).status).toBe(200);
+  }
+  expect((await api().post(`${S}/${storyId}/languages/${lang}/approve`).set(langReviewer.auth)).status).toBe(200);
+}
+
 async function publish(storyId) {
   expect((await api().post(`${S}/${storyId}/submit`).set(editor.auth)).status).toBe(200);
   expect((await api().post(`${S}/${storyId}/approve`).set(reviewer.auth)).status).toBe(200);
+  await approveLanguage(storyId, 'en');
   const res = await api().post(`${S}/${storyId}/publish`).set(publisher.auth);
   expect(res.body.story.status).toBe('PUBLISHED');
   return res.body.story;

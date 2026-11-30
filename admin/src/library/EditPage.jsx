@@ -15,7 +15,7 @@ import { WorkflowPanel } from './WorkflowPanel.jsx';
  * Loads an item (or starts a new one), renders the resource form and handles save, archive and workflow.
  * renderForm({ item, onSubmit, readOnly }) → the form. onSubmit(body) returns a promise; throws API errors.
  */
-export function EditPage({ resource, basePath, titleNew, titleEdit, writePermission, archivable = true, editorial = false, renderForm }) {
+export function EditPage({ resource, basePath, titleNew, titleEdit, writePermission, archivable = true, editorial = false, renderForm, renderSide }) {
   const { id } = useParams();
   const isNew = !id || id === 'new';
   const navigate = useNavigate();
@@ -78,6 +78,7 @@ export function EditPage({ resource, basePath, titleNew, titleEdit, writePermiss
         {editorial && !isNew && (
           <div className="space-y-4">
             <WorkflowPanel item={item} kind={editorial === 'story' ? 'story' : 'content'} busy={act.isPending} onAction={(action, notes) => act.mutateAsync({ action, notes }).catch(() => {})} />
+            {renderSide?.({ item, onChanged: refresh })}
           </div>
         )}
       </div>

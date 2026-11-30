@@ -16,6 +16,7 @@ import { langSchema, localize, translationSearch } from '../../lib/i18n.js';
 export const visibleCommunity = { archivedAt: null, profile: { is: { status: 'PUBLISHED' } } };
 export const visibleFact = (age) => ({
   status: 'PUBLISHED',
+  translations: { some: { status: 'APPROVED' } },
   category: { archivedAt: null },
   OR: [{ communityId: null }, { community: visibleCommunity }],
   ...(age ? { minAge: { lte: age }, maxAge: { gte: age } } : {}),
@@ -83,7 +84,7 @@ function factCard(f, lang) {
   };
 }
 
-const factInclude = { translations: true, category: { include: { translations: true } }, community: { include: { translations: true } }, sources: { include: { source: true } } };
+const factInclude = { translations: { where: { status: 'APPROVED' } }, category: { include: { translations: true } }, community: { include: { translations: true } }, sources: { include: { source: true } } };
 
 async function categoryCounts(age) {
   const facts = await prisma.culturalFact.groupBy({ by: ['categoryId'], where: visibleFact(age), _count: { _all: true } });
@@ -189,7 +190,7 @@ export function libraryRoutes() {
   r.get('/facts', validate({ query: z.object({ ...baseQuery, ...paginationFields, q: z.string().trim().max(100).optional(), communityId: z.uuid().optional(), categoryId: z.uuid().optional() }) }), async (req, res) => {
     const f = req.valid.query;
     const where = {
-      AND: [visibleFact(f.age), f.q ? translationSearch('translations', ['title', 'body'], f.q) : {}, f.communityId ? { communityId: f.communityId } : {}, f.categoryId ? { categoryId: f.categoryId } : {}],
+      AND: [visibleFact(f.age), f.q ? { translations: { some: { status: 'APPROVED', OR: [{ title: { contains: f.q } }, { body: { contains: f.q } }] } } } : {}, f.communityId ? { communityId: f.communityId } : {}, f.categoryId ? { categoryId: f.categoryId } : {}],
     };
     const page = await paginate(prisma, 'culturalFact', { where, include: factInclude, orderBy: { publishedAt: 'desc' }, page: f.page, pageSize: f.pageSize });
     res.json({ ...page, items: page.items.map((x) => factCard(x, f.lang)) });
@@ -200,7 +201,7 @@ export function libraryRoutes() {
     const { lang, age, q } = req.valid.query;
     const [communities, facts, categories] = await Promise.all([
       prisma.culturalCommunity.findMany({ where: { AND: [visibleCommunity, translationSearch('translations', ['name', 'alternativeNames', 'summary'], q)] }, include: communityInclude, take: 20 }),
-      prisma.culturalFact.findMany({ where: { AND: [visibleFact(age), translationSearch('translations', ['title', 'body'], q)] }, include: factInclude, take: 30 }),
+      prisma.culturalFact.findMany({ where: { AND: [visibleFact(age), { translations: { some: { status: 'APPROVED', OR: [{ title: { contains: q } }, { body: { contains: q } }] } } }] }, include: factInclude, take: 30 }),
       prisma.culturalCategory.findMany({ where: { archivedAt: null, ...translationSearch('translations', ['name', 'description'], q) }, include: { translations: true }, take: 14 }),
     ]);
     res.json({ communities: communities.map((c) => communityCard(c, lang)), facts: facts.map((f) => factCard(f, lang)), categories: categories.map((c) => categoryCard(c, lang)) });

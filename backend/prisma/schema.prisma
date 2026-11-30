@@ -414,11 +414,15 @@ model CulturalFact {
 }
 
 model FactTranslation {
-  id       String   @id @default(uuid()) @db.Char(36)
-  factId   String   @db.Char(36)
-  language Language
-  title    String   @db.VarChar(160)
-  body     String   @db.Text
+  id           String            @id @default(uuid()) @db.Char(36)
+  factId       String            @db.Char(36)
+  language     Language
+  title        String            @db.VarChar(160)
+  body         String            @db.Text
+  status       TranslationStatus @default(DRAFT)
+  reviewedById String?           @db.Char(36)
+  reviewedAt   DateTime?
+  reviewNotes  String?           @db.Text
 
   fact CulturalFact @relation(fields: [factId], references: [id], onDelete: Cascade)
 
@@ -514,6 +518,7 @@ model MediaAsset {
   createdAt    DateTime     @default(now())
 
   storyCovers         Story[]          @relation("StoryCover")
+  narrations          SlideNarration[]
   characterReferences StoryCharacter[] @relation("CharacterReference")
   slideIllustrations  StorySlide[]     @relation("SlideIllustration")
 
@@ -557,13 +562,31 @@ model Story {
   @@map("stories")
 }
 
+/// Review state of one language version (Phase 5).
+enum TranslationStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+/// Also the header of the story's language version: its review status covers the title, slides,
+/// dialogue, character names and narration in this language.
 model StoryTranslation {
-  id                 String   @id @default(uuid()) @db.Char(36)
-  storyId            String   @db.Char(36)
+  id                 String            @id @default(uuid()) @db.Char(36)
+  storyId            String            @db.Char(36)
   language           Language
-  title              String   @db.VarChar(160)
-  description        String?  @db.Text
-  learningObjectives String?  @db.Text /// one objective per line
+  title              String            @db.VarChar(160)
+  description        String?           @db.Text
+  learningObjectives String?           @db.Text /// one objective per line
+  status             TranslationStatus @default(DRAFT)
+  assignedReviewerId String?           @db.Char(36)
+  submittedById      String?           @db.Char(36)
+  submittedAt        DateTime?
+  reviewedById       String?           @db.Char(36)
+  reviewedAt         DateTime?
+  reviewNotes        String?           @db.Text
+  updatedAt          DateTime          @default(now()) @updatedAt
 
   story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
 
@@ -644,6 +667,7 @@ model StorySlide {
   fact         CulturalFact?      @relation(fields: [factId], references: [id], onDelete: SetNull)
   translations SlideTranslation[]
   dialogue     SlideDialogue[]
+  narrations   SlideNarration[]
 
   @@unique([storyId, position])
   @@map("story_slides")
@@ -721,4 +745,26 @@ model ReadingProgress {
   @@unique([childId, storyId])
   @@index([childId, lastReadAt])
   @@map("reading_progress")
+}
+
+// ──────────────────────── Phase 5: narration ────────────────────────
+
+/// Narration audio for one slide in one language.
+/// `timings` (optional) enables read-along highlighting: [{ "startMs", "endMs", "start", "end" }]
+/// where start/end are character offsets in the slide text. Without timings, no highlighting is shown.
+model SlideNarration {
+  id           String   @id @default(uuid()) @db.Char(36)
+  slideId      String   @db.Char(36)
+  language     Language
+  mediaAssetId String   @db.Char(36)
+  timings      Json?
+  uploadedById String?  @db.Char(36)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  slide StorySlide @relation(fields: [slideId], references: [id], onDelete: Cascade)
+  audio MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([slideId, language])
+  @@map("slide_narrations")
 }

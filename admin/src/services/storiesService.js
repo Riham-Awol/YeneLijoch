@@ -15,5 +15,9 @@ export const storiesService = {
   updateSlide: async (id, sid, body) => (await apiClient.patch(`${S}/${id}/slides/${sid}`, body)).data.story,
   deleteSlide: async (id, sid) => (await apiClient.delete(`${S}/${id}/slides/${sid}`)).data.story,
   reorder: async (id, slideIds) => (await apiClient.put(`${S}/${id}/slides/order`, { slideIds })).data.story,
+  languageAction: async (id, lang, action, body) => (await apiClient.post(`${S}/${id}/languages/${lang}/${action}`, body || {})).data.story,
+  setNarration: async (id, slideId, lang, mediaAssetId) => (await apiClient.put(`${S}/${id}/slides/${slideId}/narrations/${lang}`, { mediaAssetId })).data.story,
+  removeNarration: async (id, slideId, lang) => (await apiClient.delete(`${S}/${id}/slides/${slideId}/narrations/${lang}`)).data.story,
+  languageReviewers: async () => (await apiClient.get(`${S}/reviewers/language`)).data.reviewers,
   action: async (id, action, notes) => (await apiClient.post(`${S}/${id}/${action}`, notes ? { notes } : {})).data.story,
 };

@@ -90,6 +90,7 @@ export function makeWav(seconds = 1, rate = 8000) {
 }
 
 export async function resetStories() {
+  await prisma.slideNarration.deleteMany();
   await prisma.readingProgress.deleteMany();
   await prisma.storyBookmark.deleteMany();
   await prisma.story.deleteMany();

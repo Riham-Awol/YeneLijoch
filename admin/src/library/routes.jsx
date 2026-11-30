@@ -8,6 +8,7 @@ import { CommunityForm } from './forms/CommunityForm.jsx';
 import { SourceForm } from './forms/SourceForm.jsx';
 import { ProfileForm } from './forms/ProfileForm.jsx';
 import { FactForm } from './forms/FactForm.jsx';
+import { LanguageReviewPanel } from './LanguageReviewPanel.jsx';
 import { RegionsList, LocationsList, CategoriesList, CommunitiesList, ProfilesList, FactsList, SourcesList } from './ListPages.jsx';
 
 const guard = (el) => <RequirePermission permission={P.CONTENT_READ}>{el}</RequirePermission>;
@@ -25,7 +26,7 @@ export const libraryRoutes = [
   { path: 'library/profiles', element: guard(<ProfilesList />) },
   { path: 'library/profiles/:id', element: edit({ resource: 'profiles', basePath: '/library/profiles', titleNew: 'New community profile', titleEdit: (i) => `Profile: ${pickText(i.community?.translations)}`, writePermission: P.CONTENT_WRITE, editorial: true, renderForm: (p) => <ProfileForm {...p} /> }) },
   { path: 'library/facts', element: guard(<FactsList />) },
-  { path: 'library/facts/:id', element: edit({ resource: 'facts', basePath: '/library/facts', titleNew: 'New cultural fact', titleEdit: (i) => pickText(i.translations, 'title'), writePermission: P.CONTENT_WRITE, editorial: true, renderForm: (p) => <FactForm {...p} /> }) },
+  { path: 'library/facts/:id', element: edit({ resource: 'facts', basePath: '/library/facts', titleNew: 'New cultural fact', titleEdit: (i) => pickText(i.translations, 'title'), writePermission: P.CONTENT_WRITE, editorial: true, renderForm: (p) => <FactForm {...p} />, renderSide: (p) => <LanguageReviewPanel resource="facts" {...p} /> }) },
   { path: 'library/sources', element: guard(<SourcesList />) },
   { path: 'library/sources/:id', element: edit({ resource: 'sources', basePath: '/library/sources', titleNew: 'New reference', titleEdit: (i) => i.title, writePermission: P.CONTENT_WRITE, renderForm: (p) => <SourceForm {...p} /> }) },
 ];

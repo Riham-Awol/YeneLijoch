@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storeUpload } from '../../src/modules/media/media.service.js';
+import { STORY_TRANSLATIONS } from './storyTranslations.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -60,11 +61,53 @@ export const SAMPLE_STORIES = [
 ];
 
 const art = (folder, file) => readFile(path.join(dir, 'stories', folder, `${file}.webp`));
+const SAMPLE_NOTE = 'Seeded sample translation: needs a real Language Reviewer.';
+
+/**
+ * Adds the Amharic/Afaan Oromoo versions and the placeholder narration to a seeded story.
+ * Idempotent: only missing pieces are created.
+ */
+async function ensureLanguagesAndNarration(prisma, s, { withSamples }) {
+  const story = await prisma.story.findUnique({
+    where: { slug: s.slug },
+    include: { translations: true, characters: { orderBy: { sortOrder: 'asc' }, include: { translations: true } }, slides: { orderBy: { position: 'asc' }, include: { translations: true, narrations: true, dialogue: { orderBy: { position: 'asc' }, include: { translations: true } } } } },
+  });
+  const status = withSamples ? 'APPROVED' : 'DRAFT';
+  for (const [lang, tr] of Object.entries(STORY_TRANSLATIONS[s.slug] || {})) {
+    if (!story.translations.some((t) => t.language === lang)) {
+      await prisma.storyTranslation.create({ data: { storyId: story.id, language: lang, title: tr.title, description: tr.description, learningObjectives: tr.objectives, status, reviewNotes: SAMPLE_NOTE } });
+    }
+    for (const [i, c] of story.characters.entries()) {
+      const name = tr.characters[s.characters[i].key];
+      if (name && !c.translations.some((t) => t.language === lang)) await prisma.characterTranslation.create({ data: { characterId: c.id, language: lang, name } });
+    }
+    for (const [i, slide] of story.slides.entries()) {
+      const [text, lines] = tr.slides[i];
+      if (!slide.translations.some((t) => t.language === lang)) await prisma.slideTranslation.create({ data: { slideId: slide.id, language: lang, text } });
+      for (const [j, d] of slide.dialogue.entries()) {
+        if (lines[j] && !d.translations.some((t) => t.language === lang)) await prisma.dialogueTranslation.create({ data: { dialogueId: d.id, language: lang, line: lines[j] } });
+      }
+    }
+  }
+  for (const lang of ['en', 'am', 'om']) {
+    for (const slide of story.slides) {
+      if (slide.narrations.some((n) => n.language === lang)) continue;
+      const file = path.join(dir, 'narration', s.slug, lang, `${String(slide.position).padStart(2, '0')}.mp3`);
+      const buffer = await readFile(file).catch(() => null);
+      if (!buffer) continue;
+      const audio = await storeUpload({ buffer, originalName: `${s.slug}-${lang}-${slide.position}.mp3`, purpose: 'NARRATION' });
+      await prisma.slideNarration.create({ data: { slideId: slide.id, language: lang, mediaAssetId: audio.id } });
+    }
+  }
+}
 
 export async function seedStories(prisma, { withSamples }) {
   let created = 0;
   for (const s of SAMPLE_STORIES) {
-    if (await prisma.story.findUnique({ where: { slug: s.slug } })) continue;
+    if (await prisma.story.findUnique({ where: { slug: s.slug } })) {
+      await ensureLanguagesAndNarration(prisma, s, { withSamples });
+      continue;
+    }
     const upload = async (file, purpose) => (await storeUpload({ buffer: await art(s.art, file), originalName: `${s.art}-${file}.webp`, purpose })).id;
     const categories = await prisma.culturalCategory.findMany({ where: { slug: { in: s.categories } }, select: { id: true } });
 
@@ -79,7 +122,7 @@ export async function seedStories(prisma, { withSamples }) {
         status: withSamples ? 'PUBLISHED' : 'DRAFT',
         publishedAt: withSamples ? new Date() : null,
         reviewNotes: 'Seeded sample story: awaiting cultural and language review.',
-        translations: { create: { language: 'en', title: s.title, description: s.description, learningObjectives: s.objectives } },
+        translations: { create: { language: 'en', title: s.title, description: s.description, learningObjectives: s.objectives, status: withSamples ? 'APPROVED' : 'DRAFT', reviewNotes: 'Seeded sample: needs a real Language Reviewer.' } },
         categories: { create: categories.map((c) => ({ categoryId: c.id })) },
       },
     });
@@ -103,6 +146,7 @@ export async function seedStories(prisma, { withSamples }) {
         },
       });
     }
+    await ensureLanguagesAndNarration(prisma, s, { withSamples });
     created++;
   }
   return created;

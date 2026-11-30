@@ -7,6 +7,8 @@ import { ApiError } from '../../utils/ApiError.js';
 import { paginate, paginationFields, boolParam } from '../../lib/pagination.js';
 import { langSchema, localize, translationSearch } from '../../lib/i18n.js';
 import { imageForApp } from '../media/media.service.js';
+import { mediaUrl } from '../../lib/requestContext.js';
+import { LANGS } from '../../lib/i18n.js';
 
 /*
  * Child-facing stories (/api/v1/stories) and per-child reading state (/api/v1/children/:childId/…).
@@ -22,9 +24,12 @@ const cardInclude = {
   _count: { select: { slides: true } },
 };
 
-/** The language the story will be shown in: the requested one if it exists, else the story's original language. */
+/** Language versions children may see: approved by a Language Reviewer. */
+export const approvedLanguages = (story) => story.translations.filter((t) => t.status === 'APPROVED' && t.title).map((t) => t.language);
+
+/** The language the story is shown in: the requested one if approved, else the original language. */
 export function readingLanguage(story, lang) {
-  return story.translations.some((t) => t.language === lang && t.title) ? lang : story.originalLanguage;
+  return approvedLanguages(story).includes(lang) ? lang : story.originalLanguage;
 }
 
 const pickIn = (rows, lang, original, fields) => {
@@ -43,7 +48,7 @@ export function storyCard(s, lang) {
     description: t?.description,
     language: shown,
     isFallback: shown !== lang,
-    availableLanguages: s.translations.filter((x) => x.title).map((x) => x.language),
+    availableLanguages: approvedLanguages(s),
     minAge: s.minAge,
     maxAge: s.maxAge,
     isFeatured: s.isFeatured,
@@ -65,8 +70,12 @@ function readerStory(s, lang) {
   const orig = s.originalLanguage;
   const charName = new Map(s.characters.map((c) => [c.id, pickIn(c.translations, shown, orig, ['name'])?.name]));
   const t = pickIn(s.translations, shown, orig, ['title', 'description', 'learningObjectives']);
+  const approved = approvedLanguages(s);
+  const narrationLanguages = LANGS.filter((l) => approved.includes(l) && s.slides.length > 0 && s.slides.every((sl) => sl.narrations.some((n) => n.language === l)));
   return {
     ...storyCard(s, lang),
+    narrationLanguages,
+    isFullyMultilingual: LANGS.every((l) => narrationLanguages.includes(l)),
     learningObjectives: (t?.learningObjectives || '').split('\n').map((x) => x.trim()).filter(Boolean),
     characters: s.characters.map((c) => ({
       id: c.id,
@@ -80,9 +89,15 @@ function readerStory(s, lang) {
       text: pickIn(sl.translations, shown, orig, ['text'])?.text ?? '',
       illustration: imageForApp(sl.illustration),
       dialogue: sl.dialogue.map((d) => ({ id: d.id, characterId: d.characterId, characterName: charName.get(d.characterId), line: pickIn(d.translations, shown, orig, ['line'])?.line ?? '' })),
+      narration: (() => {
+        const n = sl.narrations.find((x) => x.language === shown);
+        return n && !n.audio.archivedAt
+          ? { url: mediaUrl(n.audio.url), mimeType: n.audio.mimeType, durationMs: n.audio.durationMs, bytes: n.audio.bytes, timings: Array.isArray(n.timings) && n.timings.length ? n.timings : null }
+          : null;
+      })(),
       fact:
         sl.fact && sl.fact.status === 'PUBLISHED'
-          ? { id: sl.fact.id, isSample: sl.fact.isSample, ...localize(sl.fact.translations, shown, ['title', 'body']) }
+          ? { id: sl.fact.id, isSample: sl.fact.isSample, ...localize(sl.fact.translations.filter((x) => x.status === 'APPROVED'), shown, ['title', 'body']) }
           : null,
     })),
   };
@@ -91,7 +106,7 @@ function readerStory(s, lang) {
 const readerInclude = {
   ...cardInclude,
   characters: { orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }], include: { translations: true, reference: true } },
-  slides: { orderBy: { position: 'asc' }, include: { translations: true, illustration: true, fact: { include: { translations: true } }, dialogue: { orderBy: { position: 'asc' }, include: { translations: true } } } },
+  slides: { orderBy: { position: 'asc' }, include: { translations: true, illustration: true, fact: { include: { translations: true } }, dialogue: { orderBy: { position: 'asc' }, include: { translations: true } }, narrations: { include: { audio: true } } } },
 };
 
 export function storyRoutes() {

@@ -5,11 +5,11 @@ import { validate } from '../../middleware/validate.js';
 import { requireAdmin, requirePermission } from '../../middleware/auth.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { paginate, paginationFields, boolParam } from '../../lib/pagination.js';
-import { LANGS, slugify, slugSchema, translationSearch, translationsSchema, writeTranslations } from '../../lib/i18n.js';
+import { LANGS, changedLanguages, slugify, slugSchema, translationSearch, translationsSchema, writeTranslations } from '../../lib/i18n.js';
 import { WORKFLOW_ACTIONS, backToDraftIfReviewed, transition } from '../../lib/workflow.js';
-import { PERMISSIONS as P } from '../admin/permissions.js';
+import { PERMISSIONS as P, permissionsFor } from '../admin/permissions.js';
 import { assertMedia } from '../media/media.service.js';
-import { adminStoryJson, storyChecklist, storyInclude } from './story.shared.js';
+import { adminStoryJson, languageReport, storyChecklist, storyInclude } from './story.shared.js';
 
 const STATUSES = ['DRAFT', 'IN_REVIEW', 'APPROVED', 'PUBLISHED', 'ARCHIVED'];
 const age = z.coerce.number().int().min(2).max(12);
@@ -74,9 +74,21 @@ async function validateLinks(input) {
   if (input.coverAssetId) await assertMedia(input.coverAssetId, { kind: 'IMAGE', field: 'coverAssetId' });
 }
 
-/** Any change to a story's content means it must be reviewed again. */
-async function touch(tx, story, adminId) {
-  await tx.story.update({ where: { id: story.id }, data: { ...backToDraftIfReviewed(story.status), updatedById: adminId } });
+/**
+ * Re-review rules after an edit:
+ *  - `story: true` (structure, pictures, or the original language changed) → the story goes back to DRAFT for cultural review.
+ *  - `langs` → only those language versions go back to DRAFT for language review.
+ * Translating into another language never unpublishes the story; that language simply is not shown until approved.
+ */
+async function touch(tx, story, adminId, { story: storyChanged = false, langs = [] } = {}) {
+  const originalChanged = langs.includes(story.originalLanguage);
+  await tx.story.update({ where: { id: story.id }, data: { ...(storyChanged || originalChanged ? backToDraftIfReviewed(story.status) : {}), updatedById: adminId } });
+  if (langs.length) {
+    await tx.storyTranslation.updateMany({
+      where: { storyId: story.id, language: { in: langs }, status: { not: 'DRAFT' } },
+      data: { status: 'DRAFT', reviewedAt: null, reviewedById: null },
+    });
+  }
 }
 
 function assertEditable(story) {
@@ -89,6 +101,12 @@ export function adminStoryRoutes() {
   r.use(requireAdmin);
   const read = requirePermission(P.STORIES_READ);
   const write = requirePermission(P.STORIES_WRITE);
+
+  /** Staff who can review translations (for assignment). */
+  r.get('/reviewers/language', read, async (_req, res) => {
+    const staff = await prisma.adminUser.findMany({ where: { isActive: true }, orderBy: { fullName: 'asc' } });
+    res.json({ reviewers: staff.filter((u) => permissionsFor(u.role).includes(P.REVIEW_LANGUAGE)).map((u) => ({ id: u.id, fullName: u.fullName, role: u.role })) });
+  });
 
   r.get('/', read, validate({ query: z.object({ ...paginationFields, q: z.string().trim().max(100).optional(), status: z.enum(STATUSES).optional(), communityId: z.uuid().optional(), categoryId: z.uuid().optional(), isFeatured: boolParam }) }), async (req, res) => {
     const f = req.valid.query;
@@ -157,7 +175,7 @@ export function adminStoryRoutes() {
     await validateLinks(input);
     if ((input.minAge ?? story.minAge) > (input.maxAge ?? story.maxAge)) throw invalid([{ field: 'maxAge', message: 'Maximum age must be at least the minimum age' }]);
     // Featuring is a publishing decision, not a content edit.
-    const contentChanged = Object.keys(input).some((k) => k !== 'isFeatured');
+    const structural = Object.keys(input).some((k) => !['isFeatured', 'translations'].includes(k));
     if (input.isFeatured !== undefined && !req.admin.permissions.includes(P.STORIES_PUBLISH)) throw ApiError.forbidden('Only publishers can feature stories');
     await prisma.$transaction(async (tx) => {
       const data = Object.fromEntries(['slug', 'kind', 'originalLanguage', 'coverAssetId', 'minAge', 'maxAge', 'isFeatured'].filter((k) => input[k] !== undefined).map((k) => [k, input[k]]));
@@ -171,7 +189,8 @@ export function adminStoryRoutes() {
         await tx.storyCategory.deleteMany({ where: { storyId: story.id } });
         await tx.storyCategory.createMany({ data: [...new Set(input.categoryIds)].map((categoryId) => ({ storyId: story.id, categoryId })) });
       }
-      if (contentChanged) await touch(tx, story, req.admin.id);
+      const langs = changedLanguages(story.translations, input.translations, ['title', 'description', 'learningObjectives']);
+      if (structural || langs.length) await touch(tx, story, req.admin.id, { story: structural, langs });
     });
     const updated = await loadStory(story.id);
     if (!updated.translations.length) throw ApiError.badRequest('At least one language must remain');
@@ -188,7 +207,7 @@ export function adminStoryRoutes() {
         data: { storyId: story.id, sortOrder: req.body.sortOrder ?? story.characters.length, isFictional: req.body.isFictional ?? true, referenceAssetId: req.body.referenceAssetId || null, visualNotes: req.body.visualNotes || null },
       });
       await writeTranslations(tx, 'characterTranslation', 'characterId', c.id, req.body.translations);
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: true, langs: LANGS });
     });
     res.status(201).json({ story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -204,7 +223,7 @@ export function adminStoryRoutes() {
       const data = Object.fromEntries(['sortOrder', 'isFictional', 'referenceAssetId', 'visualNotes'].filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k]]));
       if (Object.keys(data).length) await tx.storyCharacter.update({ where: { id: c.id }, data });
       if (req.body.translations) await writeTranslations(tx, 'characterTranslation', 'characterId', c.id, req.body.translations);
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: Object.keys(data).length > 0, langs: changedLanguages(c.translations, req.body.translations, ['name', 'description', 'clothingDescription']) });
     });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -219,7 +238,7 @@ export function adminStoryRoutes() {
     }
     await prisma.$transaction(async (tx) => {
       await tx.storyCharacter.delete({ where: { id: c.id } });
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: true });
     });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -263,7 +282,7 @@ export function adminStoryRoutes() {
       slideId = s.id;
       if (req.body.translations) await writeTranslations(tx, 'slideTranslation', 'slideId', s.id, req.body.translations);
       if (req.body.dialogue) await writeDialogue(tx, s.id, req.body.dialogue);
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: true, langs: LANGS });
     });
     res.status(201).json({ slideId, story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -281,7 +300,15 @@ export function adminStoryRoutes() {
       if (Object.keys(data).length) await tx.storySlide.update({ where: { id: slide.id }, data });
       if (req.body.translations) await writeTranslations(tx, 'slideTranslation', 'slideId', slide.id, req.body.translations);
       if (req.body.dialogue) await writeDialogue(tx, slide.id, req.body.dialogue);
-      await touch(tx, story, req.admin.id);
+      // Who speaks is structure; what they say is per language.
+      const speakersChanged = req.body.dialogue && req.body.dialogue.map((d) => d.characterId).join() !== slide.dialogue.map((d) => d.characterId).join();
+      const lineOf = (d, l) => (d.translations.find ? d.translations.find((t) => t.language === l)?.line : d.translations[l]?.line) ?? null;
+      const dialogueLangs = req.body.dialogue ? LANGS.filter((l) => req.body.dialogue.map((d) => lineOf(d, l)).join('\u0000') !== slide.dialogue.map((d) => lineOf(d, l)).join('\u0000')) : [];
+      const changed = { illustration: data.illustrationAssetId !== undefined && data.illustrationAssetId !== slide.illustrationAssetId, fact: data.factId !== undefined && data.factId !== slide.factId };
+      await touch(tx, story, req.admin.id, {
+        story: changed.illustration || changed.fact || !!speakersChanged,
+        langs: speakersChanged ? LANGS : [...new Set([...changedLanguages(slide.translations, req.body.translations, ['text']), ...dialogueLangs])],
+      });
     });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -294,7 +321,7 @@ export function adminStoryRoutes() {
     await prisma.$transaction(async (tx) => {
       await tx.storySlide.delete({ where: { id: slide.id } });
       await shift(tx, story.id, slide.position + 1, -1);
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: true });
     });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });
@@ -310,15 +337,111 @@ export function adminStoryRoutes() {
     await prisma.$transaction(async (tx) => {
       await tx.storySlide.updateMany({ where: { storyId: story.id }, data: { position: { increment: 100000 } } });
       for (const [i, id] of next.entries()) await tx.storySlide.update({ where: { id }, data: { position: i + 1 } });
-      await touch(tx, story, req.admin.id);
+      await touch(tx, story, req.admin.id, { story: true });
     });
+    res.json({ story: adminStoryJson(await loadStory(story.id)) });
+  });
+
+  // ── Phase 5: narration per slide and language ──
+  const narrationParams = slideParams.extend({ lang: z.enum(LANGS) });
+  const timingsSchema = z
+    .array(z.object({ startMs: z.number().int().min(0), endMs: z.number().int().min(1), start: z.number().int().min(0), end: z.number().int().min(1) }))
+    .max(2000)
+    .nullable()
+    .optional();
+
+  r.put('/:id/slides/:slideId/narrations/:lang', write, validate({ params: narrationParams, body: z.object({ mediaAssetId: z.uuid(), timings: timingsSchema }) }), async (req, res) => {
+    const story = await loadStory(req.valid.params.id);
+    assertEditable(story);
+    const { lang } = req.valid.params;
+    const slide = story.slides.find((s) => s.id === req.valid.params.slideId);
+    if (!slide) throw ApiError.notFound('Slide not found');
+    const audio = await assertMedia(req.body.mediaAssetId, { kind: 'AUDIO', field: 'mediaAssetId' });
+    const timings = req.body.timings ?? null;
+    if (timings) {
+      // Highlighting must match the real text and audio, or it is not shown at all.
+      const text = slide.translations.find((t) => t.language === lang)?.text || '';
+      const bad = timings.findIndex((t, i) => t.end <= t.start || t.endMs <= t.startMs || t.end > text.length || (audio.durationMs && t.endMs > audio.durationMs + 250) || (i > 0 && t.startMs < timings[i - 1].startMs));
+      if (!text) throw invalid([{ field: 'timings', message: `Add the slide text in ${lang} before adding timings` }]);
+      if (bad >= 0) throw invalid([{ field: `timings.${bad}`, message: 'Timing does not match the slide text or the audio length' }]);
+    }
+    await prisma.$transaction(async (tx) => {
+      await tx.slideNarration.upsert({
+        where: { slideId_language: { slideId: slide.id, language: lang } },
+        create: { slideId: slide.id, language: lang, mediaAssetId: audio.id, timings: timings ?? undefined, uploadedById: req.admin.id },
+        update: { mediaAssetId: audio.id, timings: timings ?? null, uploadedById: req.admin.id },
+      });
+      await touch(tx, story, req.admin.id, { langs: [lang] });
+    });
+    res.json({ story: adminStoryJson(await loadStory(story.id)) });
+  });
+
+  r.delete('/:id/slides/:slideId/narrations/:lang', write, validate({ params: narrationParams }), async (req, res) => {
+    const story = await loadStory(req.valid.params.id);
+    assertEditable(story);
+    await prisma.$transaction(async (tx) => {
+      await tx.slideNarration.deleteMany({ where: { slideId: req.valid.params.slideId, language: req.valid.params.lang, slide: { storyId: story.id } } });
+      await touch(tx, story, req.admin.id, { langs: [req.valid.params.lang] });
+    });
+    res.json({ story: adminStoryJson(await loadStory(story.id)) });
+  });
+
+  // ── Phase 5: language versions (reviewed independently) ──
+  r.get('/:id/languages', read, validate({ params: idParams }), async (req, res) => res.json(languageReport(await loadStory(req.valid.params.id))));
+
+  const langActionParams = idParams.extend({ lang: z.enum(LANGS), action: z.enum(['submit', 'approve', 'reject', 'assign']) });
+  r.post('/:id/languages/:lang/:action', validate({ params: langActionParams, body: z.object({ notes: z.string().trim().max(2000).optional(), reviewerId: z.uuid().nullable().optional() }) }), async (req, res) => {
+    const { lang, action } = req.valid.params;
+    const story = await loadStory(req.valid.params.id);
+    const version = story.translations.find((t) => t.language === lang);
+    if (!version) throw new ApiError(409, 'NO_TRANSLATION', `There is no ${lang} version yet. Add a title in ${lang} first.`);
+    const perms = req.admin.permissions;
+    const need = (p) => { if (!perms.includes(p)) throw ApiError.forbidden(`You need the ${p} permission`); };
+    const report = languageReport(story).languages.find((l) => l.language === lang);
+    const now = new Date();
+    let data;
+
+    if (action === 'assign') {
+      need(P.STORIES_PUBLISH);
+      if (req.body.reviewerId) {
+        const reviewer = await prisma.adminUser.findUnique({ where: { id: req.body.reviewerId } });
+        if (!reviewer?.isActive || !permissionsFor(reviewer.role).includes(P.REVIEW_LANGUAGE)) throw invalid([{ field: 'reviewerId', message: 'Choose an active Language Reviewer' }]);
+      }
+      data = { assignedReviewerId: req.body.reviewerId || null };
+    } else if (action === 'submit') {
+      need(P.STORIES_WRITE);
+      if (!['DRAFT', 'REJECTED'].includes(version.status)) throw new ApiError(409, 'INVALID_STATUS', 'Only draft or rejected versions can be submitted');
+      if (!report.textComplete) throw new ApiError(422, 'CONTENT_INCOMPLETE', `The ${lang} version is not complete yet`, report.missing.map((m) => ({ field: '(content)', message: `Missing: ${m}` })));
+      data = { status: 'IN_REVIEW', submittedById: req.admin.id, submittedAt: now, reviewNotes: null };
+    } else {
+      need(P.REVIEW_LANGUAGE);
+      if (version.status !== 'IN_REVIEW') throw new ApiError(409, 'INVALID_STATUS', 'This language version is not waiting for review');
+      if (version.assignedReviewerId && version.assignedReviewerId !== req.admin.id && req.admin.role !== 'SUPER_ADMIN') throw ApiError.forbidden('This version is assigned to another reviewer');
+      if (action === 'approve' && version.submittedById === req.admin.id && req.admin.role !== 'SUPER_ADMIN') throw new ApiError(403, 'SELF_REVIEW', 'You cannot approve a translation you submitted');
+      if (action === 'reject' && !req.body.notes?.trim()) throw invalid([{ field: 'notes', message: 'Explain what needs to change' }]);
+      data = action === 'approve'
+        ? { status: 'APPROVED', reviewedById: req.admin.id, reviewedAt: now, reviewNotes: req.body.notes ?? null }
+        : { status: 'REJECTED', reviewedById: req.admin.id, reviewedAt: now, reviewNotes: req.body.notes };
+    }
+    await prisma.storyTranslation.update({ where: { id: version.id }, data });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });
 
   // ── Step 4: review and publishing ──
   r.post('/:id/:action', validate({ params: idParams.extend({ action: z.enum(WORKFLOW_ACTIONS) }), body: z.object({ notes: z.string().trim().max(2000).optional() }) }), async (req, res) => {
     const story = await loadStory(req.valid.params.id);
-    const data = transition(story, req.valid.params.action, req.admin, { kind: 'story', notes: req.body.notes, validate: () => storyChecklist(story).map((p) => p.message) });
+    const action = req.valid.params.action;
+    const data = transition(story, action, req.admin, {
+      kind: 'story',
+      notes: req.body.notes,
+      validate: () => {
+        const problems = storyChecklist(story).map((p) => p.message);
+        // Publishing also needs the original language version approved by a Language Reviewer.
+        const original = story.translations.find((t) => t.language === story.originalLanguage);
+        if (action === 'publish' && original?.status !== 'APPROVED') problems.push(`The original language version (${story.originalLanguage}) must be approved by a Language Reviewer`);
+        return problems;
+      },
+    });
     await prisma.story.update({ where: { id: story.id }, data });
     res.json({ story: adminStoryJson(await loadStory(story.id)) });
   });

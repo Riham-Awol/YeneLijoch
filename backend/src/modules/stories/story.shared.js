@@ -17,9 +17,49 @@ export const storyInclude = {
       illustration: true,
       fact: { include: { translations: true } },
       dialogue: { orderBy: { position: 'asc' }, include: { translations: true } },
+      narrations: { include: { audio: true } },
     },
   },
 };
+
+/**
+ * Per-language completeness of a story (Phase 5).
+ * textComplete: title, description, every slide text, every dialogue line and every character name exist.
+ * narrationComplete: every slide has narration audio in that language.
+ * complete: APPROVED + text + narration. A story is fully multilingual only when all three are complete.
+ */
+export function languageReport(story) {
+  const report = LANGS.map((lang) => {
+    const t = story.translations.find((x) => x.language === lang);
+    const missing = [];
+    if (!t?.title?.trim()) missing.push('Title');
+    if (!t?.description?.trim()) missing.push('Description');
+    for (const c of story.characters || []) if (!c.translations.find((x) => x.language === lang)?.name?.trim()) missing.push('A character name');
+    for (const sl of story.slides || []) {
+      if (!sl.translations.find((x) => x.language === lang)?.text?.trim()) missing.push(`Slide ${sl.position} text`);
+      if (sl.dialogue.some((d) => !d.translations.find((x) => x.language === lang)?.line?.trim())) missing.push(`Slide ${sl.position} dialogue`);
+    }
+    const narrated = (story.slides || []).filter((sl) => (sl.narrations || []).some((n) => n.language === lang)).length;
+    const total = (story.slides || []).length;
+    const textComplete = missing.length === 0;
+    const narrationComplete = total > 0 && narrated === total;
+    return {
+      language: lang,
+      isOriginal: lang === story.originalLanguage,
+      exists: !!t,
+      status: t?.status ?? null,
+      assignedReviewerId: t?.assignedReviewerId ?? null,
+      submittedAt: t?.submittedAt ?? null,
+      reviewedAt: t?.reviewedAt ?? null,
+      reviewNotes: t?.reviewNotes ?? null,
+      textComplete,
+      missing: [...new Set(missing)],
+      narration: { narrated, total, complete: narrationComplete },
+      complete: t?.status === 'APPROVED' && textComplete && narrationComplete,
+    };
+  });
+  return { languages: report, isFullyMultilingual: report.every((r) => r.complete) };
+}
 
 /** Problems that block submitting / approving / publishing. Empty = complete. */
 export function storyChecklist(story) {
@@ -81,7 +121,12 @@ export function adminStoryJson(s) {
       fact: sl.fact ? { id: sl.fact.id, status: sl.fact.status, translations: toTranslationMap(sl.fact.translations, ['title', 'body']) } : null,
       translations: toTranslationMap(sl.translations, ['text']),
       dialogue: sl.dialogue.map((d) => ({ id: d.id, characterId: d.characterId, position: d.position, translations: toTranslationMap(d.translations, ['line']) })),
+      narrations: Object.fromEntries(LANGS.map((l) => {
+        const n = (sl.narrations || []).find((x) => x.language === l);
+        return [l, n ? { mediaAssetId: n.mediaAssetId, audio: publicMedia(n.audio), timings: n.timings ?? null, updatedAt: n.updatedAt } : null];
+      })),
     })),
+    languageReport: s.slides ? languageReport(s) : undefined,
     slideCount: s.slides?.length ?? s._count?.slides ?? 0,
     checklist: s.slides ? storyChecklist(s) : undefined,
     ...reviewFields(s),

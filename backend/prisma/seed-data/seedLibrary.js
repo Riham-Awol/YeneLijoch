@@ -80,7 +80,7 @@ export async function seedLibrary(prisma, { withSamples }) {
         sources: { create: [{ sourceId: source[f.source] }] },
       },
     });
-    await upsertTranslations(prisma, 'factTranslation', 'factId', fact.id, Object.fromEntries(LANGS.map((l) => [l, { title: f.text[l][0], body: f.text[l][1] }])));
+    await upsertTranslations(prisma, 'factTranslation', 'factId', fact.id, Object.fromEntries(LANGS.map((l) => [l, { title: f.text[l][0], body: f.text[l][1], status: withSamples ? 'APPROVED' : 'DRAFT', reviewNotes: 'Seeded sample translation: needs a real Language Reviewer.' }])));
   }
 
   for (const f of DRAFT_FACTS) {

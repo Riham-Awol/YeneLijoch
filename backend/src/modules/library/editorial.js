@@ -5,7 +5,7 @@ import { validate } from '../../middleware/validate.js';
 import { requirePermission } from '../../middleware/auth.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { paginate, paginationFields, boolParam } from '../../lib/pagination.js';
-import { LANGS, toTranslationMap, translationsSchema, writeTranslations, translationSearch } from '../../lib/i18n.js';
+import { LANGS, changedLanguages, toTranslationMap, translationsSchema, writeTranslations, translationSearch } from '../../lib/i18n.js';
 import { WORKFLOW_ACTIONS, backToDraftIfReviewed, reviewFields, transition } from '../../lib/workflow.js';
 import { PERMISSIONS as P } from '../admin/permissions.js';
 import { idParams } from './crudFactory.js';
@@ -60,16 +60,43 @@ function editorialRoutes(cfg) {
     const existing = await load(req.valid.params.id);
     if (existing.status === 'ARCHIVED') throw new ApiError(409, 'INVALID_STATUS', 'Restore this item before editing it');
     await cfg.validateInput(req.body, existing);
+    // What needs re-review: other fields always mean cultural review; text only for the languages that changed.
+    const textFields = Object.keys(Object.values(req.body.translations || {}).find(Boolean) || {});
+    const changedLangs = req.body.translations ? changedLanguages(existing.translations, req.body.translations, textFields.length ? textFields : ['title']) : [];
+    const otherChanges = Object.keys(req.body).some((k) => k !== 'translations');
+    // For language-reviewed content, English is the reference text: changing it changes the fact itself.
+    const needsCulturalReview = !cfg.languageReview || otherChanges || changedLangs.includes('en');
     await prisma.$transaction(async (tx) => {
-      // Any content change means the item must be reviewed again.
-      await tx[cfg.model].update({ where: { id: existing.id }, data: { ...cfg.data(req.body, false), ...backToDraftIfReviewed(existing.status), updatedById: req.admin.id } });
-      if (req.body.translations) await writeTranslations(tx, cfg.translationModel, cfg.parentKey, existing.id, req.body.translations);
+      await tx[cfg.model].update({ where: { id: existing.id }, data: { ...cfg.data(req.body, false), ...(needsCulturalReview ? backToDraftIfReviewed(existing.status) : {}), updatedById: req.admin.id } });
+      if (req.body.translations) {
+        await writeTranslations(tx, cfg.translationModel, cfg.parentKey, existing.id, req.body.translations);
+        // Edited language versions must be reviewed again by a Language Reviewer.
+        if (cfg.languageReview && changedLangs.length) {
+          await tx[cfg.translationModel].updateMany({ where: { [cfg.parentKey]: existing.id, language: { in: changedLangs } }, data: { status: 'DRAFT', reviewedAt: null, reviewedById: null } });
+        }
+      }
       await cfg.afterWrite(tx, existing.id, req.body);
     });
     const updated = await load(existing.id);
     if (!updated.translations.length) throw ApiError.badRequest('At least one language must remain');
     res.json({ item: cfg.toJson(updated) });
   });
+
+  if (cfg.languageReview) {
+    /** Language Reviewers approve or reject each language version separately. */
+    r.post('/:id/languages/:lang/:decision', validate({ params: idParams.extend({ lang: z.enum(LANGS), decision: z.enum(['approve', 'reject']) }), body: actionBody }), async (req, res) => {
+      if (!req.admin.permissions.includes(P.REVIEW_LANGUAGE)) throw ApiError.forbidden('You need the reviews:language permission');
+      const existing = await load(req.valid.params.id);
+      const t = existing.translations.find((x) => x.language === req.valid.params.lang);
+      if (!t) throw ApiError.notFound('This language version does not exist');
+      if (req.valid.params.decision === 'reject' && !req.body.notes?.trim()) throw new ApiError(422, 'VALIDATION_ERROR', 'Some fields are invalid', [{ field: 'notes', message: 'Explain what needs to change' }]);
+      await prisma[cfg.translationModel].update({
+        where: { id: t.id },
+        data: { status: req.valid.params.decision === 'approve' ? 'APPROVED' : 'REJECTED', reviewedById: req.admin.id, reviewedAt: new Date(), reviewNotes: req.body.notes ?? null },
+      });
+      res.json({ item: cfg.toJson(await load(existing.id)) });
+    });
+  }
 
   r.post('/:id/:action', validate({ params: actionParams, body: actionBody }), async (req, res) => {
     const existing = await load(req.valid.params.id);
@@ -139,6 +166,7 @@ const age = z.coerce.number().int().min(2).max(12);
 export const factRoutes = () =>
   editorialRoutes({
     label: 'Cultural fact',
+    languageReview: true,
     model: 'culturalFact',
     translationModel: 'factTranslation',
     parentKey: 'factId',
@@ -192,6 +220,7 @@ export const factRoutes = () =>
       isSample: f.isSample,
       translations: toTranslationMap(f.translations, ['title', 'body']),
       languages: LANGS.filter((l) => f.translations.some((t) => t.language === l)),
+      languageStatus: Object.fromEntries(LANGS.map((l) => [l, f.translations.find((t) => t.language === l)?.status ?? null])),
       sources: sourceJson(f.sources),
       ...reviewFields(f),
     }),

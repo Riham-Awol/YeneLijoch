@@ -13,12 +13,14 @@ import { BasicInfoStep } from './BasicInfoStep.jsx';
 import { CharactersStep } from './CharactersStep.jsx';
 import { SlidesStep } from './SlidesStep.jsx';
 import { ReviewStep } from './ReviewStep.jsx';
+import { TranslationsStep } from './TranslationsStep.jsx';
 
 const STEPS = [
   { key: 'info', label: '1. Basic information' },
   { key: 'characters', label: '2. Characters' },
   { key: 'slides', label: '3. Slides' },
   { key: 'review', label: '4. Review' },
+  { key: 'translations', label: 'Translations & narration' },
 ];
 
 export function StoryEditorPage() {
@@ -88,6 +90,7 @@ export function StoryEditorPage() {
       {step === 'info' && <BasicInfoStep key={story?.updatedAt || 'new'} story={story} onSave={saveInfo} readOnly={readOnly} />}
       {step === 'characters' && story && <CharactersStep story={story} service={storiesService} onChanged={onChanged} readOnly={readOnly} />}
       {step === 'slides' && story && <SlidesStep story={story} service={storiesService} onChanged={onChanged} readOnly={readOnly} />}
+      {step === 'translations' && story && <TranslationsStep key={story.id} story={story} service={storiesService} onChanged={onChanged} readOnly={!can(P.STORIES_WRITE) || story.status === 'ARCHIVED'} />}
       {step === 'review' && story && <ReviewStep story={story} busy={act.isPending} onAction={(action, notes) => act.mutateAsync({ action, notes }).catch(() => {})} />}
     </>
   );
