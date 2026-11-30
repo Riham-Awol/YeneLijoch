@@ -21,6 +21,11 @@ export async function resetLibrary() {
 }
 
 export async function resetDb() {
+  await prisma.childReward.deleteMany();
+  await prisma.learningActivityResult.deleteMany();
+  await prisma.quiz.deleteMany();
+  await prisma.game.deleteMany();
+  await prisma.vocabularyWord.deleteMany();
   await prisma.readingProgress.deleteMany();
   await prisma.storyBookmark.deleteMany();
   await prisma.story.deleteMany();

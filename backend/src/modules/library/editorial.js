@@ -26,8 +26,9 @@ async function assertSources(links) {
 const sourceJson = (links) => links.map((l) => ({ sourceId: l.sourceId, citation: l.citation, title: l.source?.title, url: l.source?.url }));
 
 /** Generic editorial routes (list, get, create, update, workflow actions). */
-function editorialRoutes(cfg) {
+export function editorialRoutes(cfg) {
   const r = Router();
+  const perm = { read: P.CONTENT_READ, write: P.CONTENT_WRITE, ...cfg.permissions };
   const listQuery = z.object({ ...paginationFields, q: z.string().trim().max(100).optional(), status: z.enum(STATUSES).optional(), ...cfg.filterSchema });
 
   const load = async (id) => {
@@ -36,16 +37,16 @@ function editorialRoutes(cfg) {
     return row;
   };
 
-  r.get('/', requirePermission(P.CONTENT_READ), validate({ query: listQuery }), async (req, res) => {
+  r.get('/', requirePermission(perm.read), validate({ query: listQuery }), async (req, res) => {
     const f = req.valid.query;
     const where = { ...(f.status ? { status: f.status } : { status: { not: 'ARCHIVED' } }), ...cfg.where(f) };
     const page = await paginate(prisma, cfg.model, { where, orderBy: { updatedAt: 'desc' }, include: cfg.include, page: f.page, pageSize: f.pageSize });
     res.json({ ...page, items: page.items.map(cfg.toJson) });
   });
 
-  r.get('/:id', requirePermission(P.CONTENT_READ), validate({ params: idParams }), async (req, res) => res.json({ item: cfg.toJson(await load(req.valid.params.id)) }));
+  r.get('/:id', requirePermission(perm.read), validate({ params: idParams }), async (req, res) => res.json({ item: cfg.toJson(await load(req.valid.params.id)) }));
 
-  r.post('/', requirePermission(P.CONTENT_WRITE), validate({ body: cfg.createSchema }), async (req, res) => {
+  r.post('/', requirePermission(perm.write), validate({ body: cfg.createSchema }), async (req, res) => {
     await cfg.validateInput(req.body, null);
     const id = await prisma.$transaction(async (tx) => {
       const row = await tx[cfg.model].create({ data: { ...cfg.data(req.body, true), createdById: req.admin.id, updatedById: req.admin.id } });
@@ -56,7 +57,7 @@ function editorialRoutes(cfg) {
     res.status(201).json({ item: cfg.toJson(await load(id)) });
   });
 
-  r.patch('/:id', requirePermission(P.CONTENT_WRITE), validate({ params: idParams, body: cfg.updateSchema }), async (req, res) => {
+  r.patch('/:id', requirePermission(perm.write), validate({ params: idParams, body: cfg.updateSchema }), async (req, res) => {
     const existing = await load(req.valid.params.id);
     if (existing.status === 'ARCHIVED') throw new ApiError(409, 'INVALID_STATUS', 'Restore this item before editing it');
     await cfg.validateInput(req.body, existing);
@@ -100,7 +101,7 @@ function editorialRoutes(cfg) {
 
   r.post('/:id/:action', validate({ params: actionParams, body: actionBody }), async (req, res) => {
     const existing = await load(req.valid.params.id);
-    const data = transition(existing, req.valid.params.action, req.admin, { notes: req.body.notes, validate: () => cfg.completeness(existing) });
+    const data = transition(existing, req.valid.params.action, req.admin, { notes: req.body.notes, kind: cfg.kind, validate: () => cfg.completeness(existing) });
     await prisma[cfg.model].update({ where: { id: existing.id }, data });
     res.json({ item: cfg.toJson(await load(existing.id)) });
   });

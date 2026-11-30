@@ -80,10 +80,14 @@ model ChildProfile {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
-  parent          Parent            @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  parent          Parent                   @relation(fields: [parentId], references: [id], onDelete: Cascade)
   activeSessions  Session[]
   bookmarks       StoryBookmark[]
   readingProgress ReadingProgress[]
+  quizAttempts    QuizAttempt[]
+  gameAttempts    GameAttempt[]
+  activityResults LearningActivityResult[]
+  rewards         ChildReward[]
 
   @@index([parentId])
   @@map("child_profiles")
@@ -259,6 +263,10 @@ model CulturalCommunity {
   facts        CulturalFact[]
   stories      StoryCommunity[]
 
+  vocabulary VocabularyWord[]
+  quizzes    Quiz[]
+  games      Game[]
+
   @@map("cultural_communities")
 }
 
@@ -310,6 +318,10 @@ model CulturalCategory {
   communityLinks CommunityCategory[]
   facts          CulturalFact[]
   stories        StoryCategory[]
+
+  vocabulary VocabularyWord[]
+  quizzes    Quiz[]
+  games      Game[]
 
   @@map("cultural_categories")
 }
@@ -517,10 +529,19 @@ model MediaAsset {
   archivedAt   DateTime?
   createdAt    DateTime     @default(now())
 
-  storyCovers         Story[]          @relation("StoryCover")
-  narrations          SlideNarration[]
-  characterReferences StoryCharacter[] @relation("CharacterReference")
-  slideIllustrations  StorySlide[]     @relation("SlideIllustration")
+  storyCovers              Story[]                 @relation("StoryCover")
+  narrations               SlideNarration[]
+  characterReferences      StoryCharacter[]        @relation("CharacterReference")
+  slideIllustrations       StorySlide[]            @relation("SlideIllustration")
+  vocabularyImages         VocabularyWord[]        @relation("VocabularyImage")
+  vocabularyPronunciations VocabularyTranslation[] @relation("VocabularyPronunciation")
+  questionImages           QuizQuestion[]          @relation("QuestionImage")
+  questionAudio            QuizQuestion[]          @relation("QuestionAudio")
+  questionPromptAudio      QuestionTranslation[]   @relation("QuestionPromptAudio")
+  optionImages             QuestionOption[]        @relation("OptionImage")
+  gameImages               Game[]                  @relation("GameImage")
+  gameItemImages           GameItem[]              @relation("GameItemImage")
+  gameItemAudio            GameItem[]              @relation("GameItemAudio")
 
   @@index([purpose])
   @@map("media_assets")
@@ -557,6 +578,9 @@ model Story {
   categories   StoryCategory[]
   bookmarks    StoryBookmark[]
   progress     ReadingProgress[]
+  vocabulary   VocabularyWord[]
+  quizzes      Quiz[]
+  games        Game[]
 
   @@index([status])
   @@map("stories")
@@ -767,4 +791,380 @@ model SlideNarration {
 
   @@unique([slideId, language])
   @@map("slide_narrations")
+}
+
+// ──────────────────────── Phase 6: educational activities ────────────────────────
+// Age bands used to adapt activities: "3-5", "6-8", "9-10" (computed from the child's age).
+
+enum QuestionType {
+  MULTIPLE_CHOICE /// pick the right text answer
+  PICTURE_CHOICE /// pick the right picture
+  TRUE_FALSE /// answer stored on the question (answerTrue)
+  AUDIO_CHOICE /// listen to the question sound, pick the right answer
+  MATCHING /// pair LEFT options with RIGHT options sharing a matchKey
+  STORY_COMPREHENSION /// multiple choice about the quiz's story
+}
+
+enum MatchSide {
+  LEFT
+  RIGHT
+}
+
+enum GameType {
+  CULTURAL_MATCHING /// pair each picture with its word (items share a groupKey)
+  MEMORY_CARDS /// find the pairs of matching picture cards
+  PICTURE_SORTING /// drag pictures into their group (GROUP items)
+  STORY_PUZZLE /// put the pictures in story order (item position = correct order)
+  COLORING /// tap-to-fill colouring of the game's line-art picture
+  LISTENING /// hear a sound and tap its picture
+}
+
+enum GameItemKind {
+  ITEM
+  GROUP
+}
+
+enum ActivityKind {
+  QUIZ
+  GAME
+  VOCABULARY
+}
+
+/// A word children can learn. Each language row holds the word in that language, so the rows
+/// are also the word's translations.
+model VocabularyWord {
+  id            String        @id @default(uuid()) @db.Char(36)
+  slug          String        @unique @db.VarChar(100)
+  imageAssetId  String?       @db.Char(36)
+  communityId   String?       @db.Char(36)
+  storyId       String?       @db.Char(36)
+  categoryId    String?       @db.Char(36)
+  minAge        Int           @default(3) @db.TinyInt
+  maxAge        Int           @default(10) @db.TinyInt
+  isSample      Boolean       @default(false)
+  status        ContentStatus @default(DRAFT)
+  submittedById String?       @db.Char(36)
+  submittedAt   DateTime?
+  reviewedById  String?       @db.Char(36)
+  reviewedAt    DateTime?
+  reviewNotes   String?       @db.Text
+  publishedById String?       @db.Char(36)
+  publishedAt   DateTime?
+  createdById   String?       @db.Char(36)
+  updatedById   String?       @db.Char(36)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  image        MediaAsset?             @relation("VocabularyImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  community    CulturalCommunity?      @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  story        Story?                  @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  category     CulturalCategory?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  translations VocabularyTranslation[]
+
+  @@index([status])
+  @@map("vocabulary_words")
+}
+
+model VocabularyTranslation {
+  id                   String            @id @default(uuid()) @db.Char(36)
+  wordId               String            @db.Char(36)
+  language             Language
+  word                 String            @db.VarChar(80)
+  transliteration      String?           @db.VarChar(80) /// Latin spelling of an Amharic (Ge'ez) word
+  definition           String            @db.VarChar(500)
+  example              String?           @db.VarChar(500)
+  pronunciationAssetId String?           @db.Char(36)
+  status               TranslationStatus @default(DRAFT)
+  reviewedById         String?           @db.Char(36)
+  reviewedAt           DateTime?
+  reviewNotes          String?           @db.Text
+
+  vocabularyWord VocabularyWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  pronunciation  MediaAsset?    @relation("VocabularyPronunciation", fields: [pronunciationAssetId], references: [id], onDelete: SetNull)
+
+  @@unique([wordId, language])
+  @@map("vocabulary_translations")
+}
+
+model Quiz {
+  id               String        @id @default(uuid()) @db.Char(36)
+  slug             String        @unique @db.VarChar(100)
+  originalLanguage Language      @default(en)
+  storyId          String?       @db.Char(36)
+  communityId      String?       @db.Char(36)
+  categoryId       String?       @db.Char(36)
+  minAge           Int           @default(3) @db.TinyInt
+  maxAge           Int           @default(10) @db.TinyInt
+  isSample         Boolean       @default(false)
+  status           ContentStatus @default(DRAFT)
+  submittedById    String?       @db.Char(36)
+  submittedAt      DateTime?
+  reviewedById     String?       @db.Char(36)
+  reviewedAt       DateTime?
+  reviewNotes      String?       @db.Text
+  publishedById    String?       @db.Char(36)
+  publishedAt      DateTime?
+  createdById      String?       @db.Char(36)
+  updatedById      String?       @db.Char(36)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  story        Story?             @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  community    CulturalCommunity? @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category     CulturalCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  translations QuizTranslation[]
+  questions    QuizQuestion[]
+  attempts     QuizAttempt[]
+
+  @@index([status])
+  @@map("quizzes")
+}
+
+/// Also the header of the quiz's language version: its status covers the questions and options in this language.
+model QuizTranslation {
+  id           String            @id @default(uuid()) @db.Char(36)
+  quizId       String            @db.Char(36)
+  language     Language
+  title        String            @db.VarChar(160)
+  instructions String?           @db.VarChar(500)
+  status       TranslationStatus @default(DRAFT)
+  reviewedById String?           @db.Char(36)
+  reviewedAt   DateTime?
+  reviewNotes  String?           @db.Text
+  updatedAt    DateTime          @updatedAt
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, language])
+  @@map("quiz_translations")
+}
+
+model QuizQuestion {
+  id           String       @id @default(uuid()) @db.Char(36)
+  quizId       String       @db.Char(36)
+  position     Int
+  type         QuestionType
+  minAge       Int          @default(3) @db.TinyInt /// younger children skip this question
+  imageAssetId String?      @db.Char(36)
+  audioAssetId String?      @db.Char(36) /// the sound to identify (AUDIO_CHOICE)
+  answerTrue   Boolean? /// TRUE_FALSE only
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  quiz         Quiz                  @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  image        MediaAsset?           @relation("QuestionImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  audio        MediaAsset?           @relation("QuestionAudio", fields: [audioAssetId], references: [id], onDelete: SetNull)
+  translations QuestionTranslation[]
+  options      QuestionOption[]
+
+  @@unique([quizId, position])
+  @@map("quiz_questions")
+}
+
+model QuestionTranslation {
+  id                 String   @id @default(uuid()) @db.Char(36)
+  questionId         String   @db.Char(36)
+  language           Language
+  prompt             String   @db.VarChar(300)
+  explanation        String?  @db.VarChar(500) /// shown after answering, always encouraging
+  promptAudioAssetId String?  @db.Char(36) /// the prompt read aloud, for children who cannot read yet
+
+  question    QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  promptAudio MediaAsset?  @relation("QuestionPromptAudio", fields: [promptAudioAssetId], references: [id], onDelete: SetNull)
+
+  @@unique([questionId, language])
+  @@map("question_translations")
+}
+
+/// An answer choice. `isCorrect` marks correct answers; MATCHING uses side + matchKey instead.
+model QuestionOption {
+  id           String     @id @default(uuid()) @db.Char(36)
+  questionId   String     @db.Char(36)
+  position     Int
+  isCorrect    Boolean    @default(false)
+  side         MatchSide?
+  matchKey     String?    @db.VarChar(40)
+  imageAssetId String?    @db.Char(36)
+
+  question     QuizQuestion        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  image        MediaAsset?         @relation("OptionImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  translations OptionTranslation[]
+
+  @@index([questionId])
+  @@map("question_options")
+}
+
+model OptionTranslation {
+  id       String   @id @default(uuid()) @db.Char(36)
+  optionId String   @db.Char(36)
+  language Language
+  text     String   @db.VarChar(200)
+
+  option QuestionOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([optionId, language])
+  @@map("option_translations")
+}
+
+model Game {
+  id               String        @id @default(uuid()) @db.Char(36)
+  slug             String        @unique @db.VarChar(100)
+  type             GameType
+  originalLanguage Language      @default(en)
+  storyId          String?       @db.Char(36)
+  communityId      String?       @db.Char(36)
+  categoryId       String?       @db.Char(36)
+  imageAssetId     String?       @db.Char(36) /// COLORING: the line-art picture
+  minAge           Int           @default(3) @db.TinyInt
+  maxAge           Int           @default(10) @db.TinyInt
+  /// Game settings, validated per type: { "perBand": { "3-5": n, "6-8": n, "9-10": n }, "palette": ["#RRGGBB", …] }
+  config           Json?
+  isSample         Boolean       @default(false)
+  status           ContentStatus @default(DRAFT)
+  submittedById    String?       @db.Char(36)
+  submittedAt      DateTime?
+  reviewedById     String?       @db.Char(36)
+  reviewedAt       DateTime?
+  reviewNotes      String?       @db.Text
+  publishedById    String?       @db.Char(36)
+  publishedAt      DateTime?
+  createdById      String?       @db.Char(36)
+  updatedById      String?       @db.Char(36)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  story        Story?             @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  community    CulturalCommunity? @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category     CulturalCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  image        MediaAsset?        @relation("GameImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  translations GameTranslation[]
+  items        GameItem[]
+  attempts     GameAttempt[]
+
+  @@index([status])
+  @@map("games")
+}
+
+/// Also the header of the game's language version (covers item labels in this language).
+model GameTranslation {
+  id           String            @id @default(uuid()) @db.Char(36)
+  gameId       String            @db.Char(36)
+  language     Language
+  title        String            @db.VarChar(160)
+  instructions String?           @db.VarChar(500)
+  status       TranslationStatus @default(DRAFT)
+  reviewedById String?           @db.Char(36)
+  reviewedAt   DateTime?
+  reviewNotes  String?           @db.Text
+  updatedAt    DateTime          @updatedAt
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, language])
+  @@map("game_translations")
+}
+
+/// A card, picture, sound or group in a game. Meaning depends on the game type (see GameType).
+model GameItem {
+  id           String       @id @default(uuid()) @db.Char(36)
+  gameId       String       @db.Char(36)
+  position     Int
+  kind         GameItemKind @default(ITEM)
+  groupKey     String?      @db.VarChar(40)
+  imageAssetId String?      @db.Char(36)
+  audioAssetId String?      @db.Char(36)
+
+  game         Game                  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  image        MediaAsset?           @relation("GameItemImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+  audio        MediaAsset?           @relation("GameItemAudio", fields: [audioAssetId], references: [id], onDelete: SetNull)
+  translations GameItemTranslation[]
+
+  @@index([gameId])
+  @@map("game_items")
+}
+
+model GameItemTranslation {
+  id       String   @id @default(uuid()) @db.Char(36)
+  itemId   String   @db.Char(36)
+  language Language
+  label    String   @db.VarChar(120)
+
+  item GameItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, language])
+  @@map("game_item_translations")
+}
+
+/// One finished quiz. `answers` keeps the child's first answer per question.
+model QuizAttempt {
+  id         String   @id @default(uuid()) @db.Char(36)
+  childId    String   @db.Char(36)
+  quizId     String   @db.Char(36)
+  language   Language
+  ageBand    String   @db.VarChar(5)
+  score      Int
+  maxScore   Int
+  stars      Int      @db.TinyInt
+  answers    Json
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  quiz  Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([childId, quizId])
+  @@map("quiz_attempts")
+}
+
+model GameAttempt {
+  id         String   @id @default(uuid()) @db.Char(36)
+  childId    String   @db.Char(36)
+  gameId     String   @db.Char(36)
+  ageBand    String   @db.VarChar(5)
+  completed  Boolean
+  score      Int?
+  maxScore   Int?
+  stars      Int      @db.TinyInt
+  durationMs Int?
+  createdAt  DateTime @default(now())
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+  game  Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([childId, gameId])
+  @@map("game_attempts")
+}
+
+/// The child's best result per activity (quiz, game or explored word). Used for stars and rewards.
+model LearningActivityResult {
+  id               String       @id @default(uuid()) @db.Char(36)
+  childId          String       @db.Char(36)
+  kind             ActivityKind
+  activityId       String       @db.Char(36)
+  bestStars        Int          @default(0) @db.TinyInt
+  bestScore        Int?
+  maxScore         Int?
+  completions      Int          @default(0)
+  firstCompletedAt DateTime?
+  lastPlayedAt     DateTime     @default(now())
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, kind, activityId])
+  @@map("learning_activity_results")
+}
+
+/// A sticker the child earned for learning progress (never for time spent or streaks).
+model ChildReward {
+  id         String        @id @default(uuid()) @db.Char(36)
+  childId    String        @db.Char(36)
+  rewardKey  String        @db.VarChar(40)
+  kind       ActivityKind?
+  activityId String?       @db.Char(36)
+  earnedAt   DateTime      @default(now())
+
+  child ChildProfile @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@unique([childId, rewardKey])
+  @@map("child_rewards")
 }

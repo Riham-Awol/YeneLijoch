@@ -26,7 +26,7 @@ const RULES = {
 
 /** Permission needed per action. `kind` lets stories use story permissions. */
 export function permissionFor(action, kind = 'content') {
-  const write = kind === 'story' ? P.STORIES_WRITE : P.CONTENT_WRITE;
+  const write = { story: P.STORIES_WRITE, education: P.EDUCATION_MANAGE }[kind] ?? P.CONTENT_WRITE;
   const publish = kind === 'story' ? P.STORIES_PUBLISH : P.CONTENT_PUBLISH;
   return { submit: write, restore: write, approve: P.REVIEW_CULTURAL, reject: P.REVIEW_CULTURAL, publish, unpublish: publish, archive: publish }[action];
 }
