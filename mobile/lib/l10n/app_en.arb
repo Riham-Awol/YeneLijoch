@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "Little Ethiopia",
+  "tagline": "Discover Ethiopia. Experience Our Cultures. Learn Through Stories.",
+  "chooseLanguage": "Choose your language",
+  "languageEnglish": "English",
+  "languageAmharic": "Amharic",
+  "languageOromo": "Afaan Oromoo",
+  "serverConnected": "Connected",
+  "serverChecking": "Connecting…",
+  "serverOffline": "We can't reach Little Ethiopia right now.",
+  "tryAgain": "Try again"
+}

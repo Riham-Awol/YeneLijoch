@@ -1,0 +1,13 @@
+{
+  "@@locale": "om",
+  "appTitle": "Little Ethiopia",
+  "tagline": "Itoophiyaa Baradhu. Aadaa Keenya Muuxadhu. Seenaawwaniin Baradhu.",
+  "chooseLanguage": "Afaan kee filadhu",
+  "languageEnglish": "Afaan Ingiliffaa",
+  "languageAmharic": "Afaan Amaaraa",
+  "languageOromo": "Afaan Oromoo",
+  "serverConnected": "Walqunnameera",
+  "serverChecking": "Walqunnamaa jira…",
+  "serverOffline": "Amma Little Ethiopia waliin walqunnamuu hin dandeenye.",
+  "tryAgain": "Irra deebi'ii yaali"
+}

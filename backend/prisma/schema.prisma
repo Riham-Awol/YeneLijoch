@@ -1,0 +1,20 @@
+// Little Ethiopia — Prisma schema (MySQL 8)
+// Change the schema here, then create a migration:  npm run db:migrate -- --name <change>
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Key/value application settings (e.g. seed markers, feature flags).
+model AppSetting {
+  key       String   @id @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}

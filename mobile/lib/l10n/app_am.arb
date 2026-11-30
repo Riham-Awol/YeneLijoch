@@ -1,0 +1,13 @@
+{
+  "@@locale": "am",
+  "appTitle": "Little Ethiopia",
+  "tagline": "ኢትዮጵያን ያግኙ። ባህሎቻችንን ይለማመዱ። በታሪኮች ይማሩ።",
+  "chooseLanguage": "ቋንቋ ይምረጡ",
+  "languageEnglish": "እንግሊዝኛ",
+  "languageAmharic": "አማርኛ",
+  "languageOromo": "ኦሮምኛ",
+  "serverConnected": "ተገናኝቷል",
+  "serverChecking": "በማገናኘት ላይ…",
+  "serverOffline": "አሁን ከLittle Ethiopia ጋር መገናኘት አልተቻለም።",
+  "tryAgain": "እንደገና ይሞክሩ"
+}

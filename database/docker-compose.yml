@@ -1,0 +1,24 @@
+# Optional local MySQL 8 for development (alternative to installing MySQL directly).
+#   Windows PowerShell:  Copy-Item .env.example .env ; docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: little-ethiopia-mysql
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in database/.env}
+      MYSQL_DATABASE: little_ethiopia
+      MYSQL_USER: ${MYSQL_USER:-little_ethiopia}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in database/.env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - little_ethiopia_mysql:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+volumes:
+  little_ethiopia_mysql:
