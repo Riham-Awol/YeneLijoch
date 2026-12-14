@@ -1,5 +1,14 @@
+<div align="center">
+
 # Little Ethiopia
 
+**Discover Ethiopia. Experience our cultures. Learn through stories. A culture and storytelling platform with a Flutter app, admin panel and API.**
+
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+
+</div>
+
+---
 **Discover Ethiopia. Experience Our Cultures. Learn Through Stories.**
 
 Little Ethiopia is an interactive storytelling and learning app about Ethiopian cultures, for children aged 3–10. It is available in English, Amharic (አማርኛ) and Afaan Oromoo.
